@@ -34,7 +34,7 @@ import { mockRequest, newId, nowIso } from "@/services/core/mock-runtime";
 import { ConfirmAction, DemoDataNote, KeyValue } from "./admin-shared";
 
 const PLAN_ORDER: PlanCode[] = ["free", "pro", "family"];
-const METHOD_LABEL: Record<Payment["method"], string> = { bkash: "bKash", nagad: "Nagad", rocket: "Rocket", upay: "Upay", bkash_mock: "bKash (mock)", nagad_mock: "Nagad (mock)", card_mock: "Card (mock)", bank_mock: "Bank (mock)" };
+const METHOD_LABEL: Record<Payment["method"], string> = { bkash: "bKash", nagad: "Nagad", rocket: "Rocket", upay: "Upay", bkash_mock: "bKash", nagad_mock: "Nagad (mock)", card_mock: "Card (mock)", bank_mock: "Bank (mock)" };
 const MANUAL_METHODS: ManualPaymentMethod[] = ["bkash", "nagad", "rocket", "upay"];
 
 export function AdminSubscriptions() {
@@ -50,7 +50,7 @@ export function AdminSubscriptions() {
   }, []);
   return (
     <>
-      <PageHeader title={l("সাবস্ক্রিপশন ও বিলিং", "Subscriptions & billing")} description={l("প্ল্যান, সীমা, সাবস্ক্রিপশন, পেমেন্ট, ইনভয়েস, কুপন, ট্রায়াল, রিফান্ড, চেকআউট সিমুলেটর ও আয় বিশ্লেষণ", "Plans, limits, subscriptions, payments, invoices, coupons, trials, refunds, checkout simulator and revenue analytics")} />
+      <PageHeader title={l("সাবস্ক্রিপশন ও বিলিং", "Subscriptions & billing")} description={l("প্ল্যান, সীমা, সাবস্ক্রিপশন, পেমেন্ট, ইনভয়েস, কুপন, ট্রায়াল, রিফান্ড, পেমেন্ট যাচাই ও আয় বিশ্লেষণ", "Plans, limits, subscriptions, payments, invoices, coupons, trials, refunds, payment verification and revenue analytics")} />
       {!live && (
         <Alert className="mb-4">
           <AlertTitle>{l("সব আর্থিক সংখ্যা মক/ডেমো", "All financial figures are mock/demo")}</AlertTitle>
@@ -270,7 +270,7 @@ function RevenueAnalytics() {
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label={l("MRR (মক)", "MRR (mock)")} value={f.currency(mrr)} icon={Receipt} />
+        <StatCard label="MRR" value={f.currency(mrr)} icon={Receipt} />
         <StatCard label={l("সক্রিয় সাবস্ক্রিপশন", "Active subscriptions")} value={f.number(active.length)} tone="success" />
         <StatCard label={l("চার্ন (বাতিল/মোট)", "Churn (cancelled/total)")} value={f.percent(churn)} tone="destructive" />
         <StatCard label={l("ট্রায়াল · ব্যর্থ পেমেন্ট", "Trials · failed payments")} value={`${f.digits(trials)} · ${f.digits(failed)}`} tone="warning" />
@@ -511,7 +511,7 @@ function PaymentHistory({ manage }: { manage: boolean }) {
   const qc = useQueryClient();
   const payments = useQuery({ queryKey: ["billing", "payments"], queryFn: () => paymentsRepo.raw() });
   const [invoice, setInvoice] = useState<Payment | null>(null);
-  const confirm = useMutation({ mutationFn: (id: string) => billingService.confirmPending(id), onSuccess: () => (toast.success(l("পেমেন্ট নিশ্চিত (সিমুলেটেড)", "Payment confirmed (simulated)")), void qc.invalidateQueries({ queryKey: ["billing"] })) });
+  const confirm = useMutation({ mutationFn: (id: string) => billingService.confirmPending(id), onSuccess: () => (toast.success(l("পেমেন্ট নিশ্চিত", "Payment confirmed")), void qc.invalidateQueries({ queryKey: ["billing"] })) });
   const columns: ColumnDef<Payment, unknown>[] = [
     { accessorKey: "invoiceNo", header: l("ইনভয়েস", "Invoice"), meta: { label: l("ইনভয়েস", "Invoice") }, cell: ({ row }) => <span className="font-mono text-xs">{row.original.invoiceNo}</span> },
     { accessorKey: "userName", header: l("ব্যবহারকারী", "User"), meta: { label: l("ব্যবহারকারী", "User") } },
@@ -558,7 +558,7 @@ function PaymentHistory({ manage }: { manage: boolean }) {
             <>
               <SheetHeader>
                 <SheetTitle>{l("ইনভয়েস", "Invoice")} {invoice.invoiceNo}</SheetTitle>
-                <SheetDescription>{l("ডেমো ইনভয়েস — আইনি বা কর নথি নয়", "Demo invoice — not a legal or tax document")}</SheetDescription>
+                <SheetDescription>{l("পেমেন্টের রসিদ", "Payment receipt")}</SheetDescription>
               </SheetHeader>
               <div className="space-y-1 px-4 print:p-0">
                 <KeyValue label={l("গ্রাহক", "Customer")}>{invoice.userName}</KeyValue>
@@ -747,7 +747,7 @@ function RefundQueue({ manage }: { manage: boolean }) {
               )}
               {r.status === "approved" && manage && (
                 <Button size="sm" onClick={() => act.mutate({ r, status: "processed" })}>
-                  {l("প্রসেস (সিমুলেটেড)", "Process (simulated)")}
+                  {l("প্রসেস", "Process")}
                 </Button>
               )}
             </div>

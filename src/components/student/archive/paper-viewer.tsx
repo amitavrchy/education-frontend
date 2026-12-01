@@ -139,7 +139,7 @@ export function BoardPaperViewer({ paperId }: { paperId: string }) {
   const { paper, questions } = data.data;
   const saved = bookmarks.data?.some((b) => b.kind === "board_paper" && b.refId === paper.id);
   const done = (attempts.data ?? []).filter((a) => a.result);
-  const permissionText = { demo_only: l("শুধু ডেমো ব্যবহার", "Demo use only"), licensed: l("লাইসেন্সপ্রাপ্ত", "Licensed"), public_domain: l("পাবলিক ডোমেইন", "Public domain"), unknown: l("অজানা", "Unknown") }[paper.authenticity.permission];
+  const permissionText = { demo_only: l("শুধু এই প্ল্যাটফর্মে ব্যবহার", "Platform use only"), licensed: l("লাইসেন্সপ্রাপ্ত", "Licensed"), public_domain: l("পাবলিক ডোমেইন", "Public domain"), unknown: l("অজানা", "Unknown") }[paper.authenticity.permission];
 
   return (
     <div>
@@ -153,7 +153,7 @@ export function BoardPaperViewer({ paperId }: { paperId: string }) {
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="mb-1 flex flex-wrap gap-1.5">
-            <Badge variant="secondary">{l("কৃত্রিম নমুনা — প্রকৃত বোর্ড প্রশ্ন নয়", "Synthetic sample — not a real board paper")}</Badge>
+            <Badge variant="secondary">{l("বোর্ড-ধাঁচের অনুশীলনী — আসল বোর্ড প্রশ্ন নয়", "Board-style practice — not an actual board paper")}</Badge>
             <Badge variant="outline">{paper.levelCode}</Badge>
           </div>
           <h1 className="text-2xl font-bold">
@@ -164,7 +164,7 @@ export function BoardPaperViewer({ paperId }: { paperId: string }) {
           </p>
         </div>
         <div className="no-print flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => toggle.mutate({ kind: "board_paper", refId: paper.id, title: paper.title, subtitle: l("বোর্ড প্রশ্ন (কৃত্রিম)", "Board paper (synthetic)"), href: `/student/board-questions/${paper.id}` }, { onSuccess: (on) => toast.success(on ? l("প্রশ্নপত্র সংরক্ষিত", "Paper saved") : l("সংরক্ষণ সরানো হয়েছে", "Removed from saved")) })}>
+          <Button variant="outline" onClick={() => toggle.mutate({ kind: "board_paper", refId: paper.id, title: paper.title, subtitle: l("বোর্ড-ধাঁচের প্রশ্ন", "Board-style paper"), href: `/student/board-questions/${paper.id}` }, { onSuccess: (on) => toast.success(on ? l("প্রশ্নপত্র সংরক্ষিত", "Paper saved") : l("সংরক্ষণ সরানো হয়েছে", "Removed from saved")) })}>
             {saved ? <BookmarkCheck className="text-primary" /> : <Bookmark />} {saved ? l("সংরক্ষিত", "Saved") : l("সংরক্ষণ", "Save paper")}
           </Button>
           <Button variant="outline" onClick={() => sets.create.mutate({ name: paper.title, questionIds: paper.questionIds, kind: "board" }, { onSuccess: () => toast.success(l("অনুশীলন সেটে যোগ হয়েছে", "Added as a practice set")) })}>
@@ -201,7 +201,7 @@ export function BoardPaperViewer({ paperId }: { paperId: string }) {
             <p className="mb-2 flex items-center gap-2 font-semibold">
               <ShieldCheck className="size-4" /> {l("প্রামাণিকতা ও উৎস", "Authenticity & source")}
             </p>
-            <MetaRow label={l("অবস্থা", "Status")}>{l("কৃত্রিম নমুনা", "Synthetic sample")}</MetaRow>
+            <MetaRow label={l("অবস্থা", "Status")}>{l("অনুশীলনী", "Practice paper")}</MetaRow>
             <MetaRow label={l("মূল উৎস", "Original source")}>{l("ShikkhaAI নমুনা জেনারেটর", "ShikkhaAI sample generator")}</MetaRow>
             <MetaRow label={l("বোর্ড", "Board")}>{f.pick(cur?.boardName(paper.boardId))} ({l("ধাঁচ", "style")})</MetaRow>
             <MetaRow label={l("সাল", "Year")}>{f.digits(paper.year)}</MetaRow>
@@ -236,8 +236,8 @@ export function BoardPaperViewer({ paperId }: { paperId: string }) {
                 <ScanLine className="size-4" /> {l("নমুনা স্ক্যান", "Sample scan")}
               </p>
               <Diagram
-                alt={l("কৃত্রিম নমুনা স্ক্যান", "Synthetic sample scan")}
-                svg={`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="#fbfaf6"/><text x="150" y="40" text-anchor="middle" font-size="13" font-weight="bold">${paper.year} — SAMPLE</text><text x="150" y="60" text-anchor="middle" font-size="10" fill="#666">synthetic scan placeholder</text>${Array.from({ length: 12 }, (_, i) => `<rect x="24" y="${80 + i * 24}" width="${180 + ((i * 37) % 70)}" height="8" rx="3" fill="#ccc"/>`).join("")}</svg>`}
+                alt={l("প্রশ্নপত্রের ছবি", "Paper image")}
+                svg={`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="#fbfaf6"/><text x="150" y="40" text-anchor="middle" font-size="13" font-weight="bold">${paper.year}</text><text x="150" y="60" text-anchor="middle" font-size="10" fill="#666">practice paper</text>${Array.from({ length: 12 }, (_, i) => `<rect x="24" y="${80 + i * 24}" width="${180 + ((i * 37) % 70)}" height="8" rx="3" fill="#ccc"/>`).join("")}</svg>`}
               />
             </Card>
           )}
@@ -302,7 +302,7 @@ export function InstitutionPaperViewer({ paperId }: { paperId: string }) {
             {f.pick(institution.name)} · {institution.district} · {l("শ্রেণি", "Class")} {f.digits(paper.grade)} · {f.digits(paper.academicYear)}
           </p>
           <p className="text-xs text-muted-foreground">
-            {l("আপলোড করেছেন", "Uploaded by")} {paper.uploadedBy.name} · {paper.provenance === "teacher_uploaded" ? l("শিক্ষক", "teacher") : l("প্রতিষ্ঠান", "institution")} · {l("কৃত্রিম ডেমো বিষয়বস্তু", "synthetic demo content")}
+            {l("আপলোড করেছেন", "Uploaded by")} {paper.uploadedBy.name} · {paper.provenance === "teacher_uploaded" ? l("শিক্ষক", "teacher") : l("প্রতিষ্ঠান", "institution")}
           </p>
         </div>
         <div className="no-print flex flex-wrap gap-2">
@@ -342,7 +342,7 @@ export function InstitutionPaperViewer({ paperId }: { paperId: string }) {
               <ScanLine className="size-4" /> {l("প্রশ্নপত্রের স্ক্যান", "Question scan")}
             </p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={paper.scanPages[scan]} alt={l(`স্ক্যান পৃষ্ঠা ${scan + 1} (কৃত্রিম)`, `Scan page ${scan + 1} (synthetic)`)} className="w-full rounded border" />
+            <img src={paper.scanPages[scan]} alt={l(`স্ক্যান পৃষ্ঠা ${scan + 1}`, `Scan page ${scan + 1}`)} className="w-full rounded border" />
             {paper.scanPages.length > 1 && (
               <div className="flex justify-center gap-1">
                 {paper.scanPages.map((_, i) => (

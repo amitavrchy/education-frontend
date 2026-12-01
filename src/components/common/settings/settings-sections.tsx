@@ -105,9 +105,6 @@ export function PersonalSection() {
         <div>
           <p className="font-semibold">{user.name}</p>
           <p className="text-sm text-muted-foreground">{user.email}</p>
-          <Badge variant="outline" className="mt-1">
-            {l("ডেমো অ্যাকাউন্ট", "Demo account")}
-          </Badge>
         </div>
       </div>
       <form
@@ -128,7 +125,7 @@ export function PersonalSection() {
         <div className="space-y-1">
           <Label htmlFor="s-email">{l("ইমেইল", "Email")}</Label>
           <Input id="s-email" value={user.email} disabled />
-          <p className="text-xs text-muted-foreground">{l("ইমেইল পরিবর্তনে যাচাই লাগবে (ডেমোতে বন্ধ)", "Changing email needs verification (disabled in demo)")}</p>
+          <p className="text-xs text-muted-foreground">{l("ইমেইল বদলাতে সহায়তা কেন্দ্রে টিকিট খোলো — যাচাই করে বদলে দেওয়া হবে।", "To change your email, open a ticket in the help centre — it is changed after verification.")}</p>
         </div>
         <div className="flex items-end">
           <Button type="submit" disabled={save.isPending}>
@@ -696,6 +693,19 @@ export function AccountSection({ showStudentLinks }: { showStudentLinks?: boolea
   const [reason, setReason] = useState("");
   const [feedback, setFeedback] = useState("");
   const institution = useQuery({ queryKey: ["institution", user?.institutionId], queryFn: () => institutionsRepo.find(user!.institutionId!), enabled: !!user?.institutionId });
+  // API mode: the export is produced straight away and saved as a JSON file.
+  const download = useMutation({
+    mutationFn: async () => {
+      const data = await accountService.exportData();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+      a.download = `shikkhaai-data-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    },
+    onSuccess: () => toast.success(l("তোমার সব তথ্য ডাউনলোড হয়েছে", "Your data has been downloaded")),
+    onError: (e) => toast.error(errorText(e, l)),
+  });
   const sendFeedback = useMutation({
     mutationFn: () => (isRemote() ? accountService.openTicket("feedback", feedback.trim().slice(0, 80), feedback.trim()) : Promise.resolve({ id: "" })),
     onSuccess: () => (toast.success(l("ধন্যবাদ! তোমার মতামত সাপোর্ট টিমের কাছে গেছে।", "Thanks! Your feedback was sent to support.")), setFeedback("")),
@@ -761,9 +771,15 @@ export function AccountSection({ showStudentLinks }: { showStudentLinks?: boolea
       </Section>
       <Section title={l("তোমার ডেটা", "Your data")}>
         <Row label={l("ডেটা এক্সপোর্ট", "Export my data")} hint={l("তোমার সব তথ্যের একটি কপি", "A copy of everything we store about you")}>
-          <Button variant="outline" size="sm" disabled={request.isPending} onClick={() => request.mutate("data_export")}>
-            <Download /> {l("অনুরোধ করো", "Request")}
-          </Button>
+          {isRemote() ? (
+            <Button variant="outline" size="sm" disabled={download.isPending} onClick={() => download.mutate()}>
+              {download.isPending ? <Loader2 className="animate-spin" /> : <Download />} {l("ডাউনলোড", "Download")}
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm" disabled={request.isPending} onClick={() => request.mutate("data_export")}>
+              <Download /> {l("অনুরোধ করো", "Request")}
+            </Button>
+          )}
         </Row>
         {!!requests.data?.length && (
           <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
@@ -774,11 +790,13 @@ export function AccountSection({ showStudentLinks }: { showStudentLinks?: boolea
             ))}
           </ul>
         )}
-        <Row label={l("ডেমো ডেটা রিসেট", "Reset demo data")} hint={l("এই ব্রাউজারের সব মক ডেটা মুছে নতুন করে শুরু", "Wipe this browser's mock data and start fresh")}>
-          <Button variant="outline" size="sm" disabled={reset.isPending} onClick={() => reset.mutate()}>
-            {l("রিসেট", "Reset")}
-          </Button>
-        </Row>
+        {!isRemote() && (
+          <Row label={l("স্থানীয় ডেটা রিসেট", "Reset local data")} hint={l("এই ব্রাউজারে রাখা সব তথ্য মুছে নতুন করে শুরু", "Wipe the data kept in this browser and start fresh")}>
+            <Button variant="outline" size="sm" disabled={reset.isPending} onClick={() => reset.mutate()}>
+              {l("রিসেট", "Reset")}
+            </Button>
+          </Row>
+        )}
       </Section>
       <Card className="border-destructive/40">
         <CardHeader>

@@ -76,7 +76,7 @@ export function BoardExplorer() {
     <>
       <PageHeader
         title={l("বোর্ড প্রশ্ন আর্কাইভ", "Board question archive")}
-        description={l("৯টি সাধারণ শিক্ষা বোর্ডের ধাঁচে ১০ বছরের কৃত্রিম নমুনা প্রশ্নপত্র, সমাধান ও বিশ্লেষণ", "Ten years of synthetic sample papers in the style of the 9 general boards, with solutions and analysis")}
+        description={l("৯টি সাধারণ শিক্ষা বোর্ডের ধাঁচে ১০ বছরের অনুশীলনী প্রশ্নপত্র, সমাধান ও বিশ্লেষণ", "Ten years of practice papers in the style of the 9 general boards, with solutions and analysis")}
         actions={
           <Tabs value={level} onValueChange={(v) => setParam("level", v)}>
             <TabsList>
@@ -90,8 +90,8 @@ export function BoardExplorer() {
         <Info className="text-info" />
         <AlertDescription>
           {l(
-            "এখানের সব প্রশ্নপত্র কৃত্রিম নমুনা — কোনোটিই প্রকৃত বোর্ড প্রশ্ন নয়। প্রতিটি পত্রে উৎস, প্রামাণিকতা ও অনুমতির তথ্য দেওয়া আছে। যে বছর পরীক্ষা হয়নি (যেমন HSC ২০২০), সে বছরের কোনো পত্র রাখা হয়নি।",
-            "Every paper here is a synthetic sample — none are real board questions. Each paper lists its source, authenticity and permission. Years without an exam (e.g. HSC 2020) have no papers.",
+            "এখানের প্রশ্নপত্রগুলো বোর্ডের ধাঁচে তৈরি অনুশীলনী — আসল বোর্ড প্রশ্ন নয়। প্রতিটি পত্রে উৎস, প্রামাণিকতা ও অনুমতির তথ্য দেওয়া আছে। যে বছর পরীক্ষা হয়নি (যেমন HSC ২০২০), সে বছরের কোনো পত্র রাখা হয়নি।",
+            "These are practice papers in the board format — not actual board questions. Each paper lists its source, authenticity and permission. Years without an exam (e.g. HSC 2020) have no papers.",
           )}
         </AlertDescription>
       </Alert>
@@ -167,7 +167,7 @@ function PaperGrid({ papers }: { papers: Awaited<ReturnType<typeof boardService.
             </p>
             <div className="flex flex-wrap gap-1">
               <Badge variant="secondary" className="text-[10px]">
-                {l("কৃত্রিম নমুনা", "Synthetic sample")}
+                {l("অনুশীলনী", "Practice paper")}
               </Badge>
               {p.solved && (
                 <Badge className="gap-1 bg-success/15 text-[10px] text-success">
@@ -253,7 +253,7 @@ function Analysis({ subjectId, boardId, level, onSubject }: { subjectId: string;
           <Card>
             <CardHeader>
               <CardTitle className="text-base">{l("পরীক্ষার ধাঁচের সারসংক্ষেপ", "Exam pattern summary")}</CardTitle>
-              <CardDescription>{l(`${f.digits(a.data.paperCount)}টি কৃত্রিম নমুনা প্রশ্নপত্রের ভিত্তিতে`, `Based on ${a.data.paperCount} synthetic sample papers`)}</CardDescription>
+              <CardDescription>{l(`${f.digits(a.data.paperCount)}টি অনুশীলনী প্রশ্নপত্রের ভিত্তিতে`, `Based on ${a.data.paperCount} practice papers`)}</CardDescription>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-2">
               {(() => {

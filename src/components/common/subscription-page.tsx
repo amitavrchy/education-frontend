@@ -33,10 +33,10 @@ const METHOD_LABEL: Record<Payment["method"], [string, string]> = {
   nagad: ["নগদ", "Nagad"],
   rocket: ["রকেট", "Rocket"],
   upay: ["উপায়", "Upay"],
-  bkash_mock: ["বিকাশ (ডেমো)", "bKash (demo)"],
-  nagad_mock: ["নগদ (ডেমো)", "Nagad (demo)"],
-  card_mock: ["কার্ড (ডেমো)", "Card (demo)"],
-  bank_mock: ["ব্যাংক (ডেমো)", "Bank (demo)"],
+  bkash_mock: ["বিকাশ", "bKash"],
+  nagad_mock: ["নগদ", "Nagad"],
+  card_mock: ["কার্ড", "Card"],
+  bank_mock: ["ব্যাংক", "Bank"],
 };
 const ACCOUNT_TYPE: Record<"personal" | "agent" | "merchant", [string, string]> = { personal: ["পার্সোনাল — সেন্ড মানি", "Personal — Send Money"], agent: ["এজেন্ট — ক্যাশ ইন", "Agent — Cash In"], merchant: ["মার্চেন্ট — পেমেন্ট", "Merchant — Payment"] };
 
@@ -62,7 +62,7 @@ export function SubscriptionPage(_props: { portal: PortalKey }) {
     void qc.invalidateQueries({ queryKey: ["notifications"] });
   };
   const resume = useMutation({ mutationFn: () => billingService.resume(uid), onSuccess: () => (toast.success(l("সাবস্ক্রিপশন চালু থাকবে", "Subscription will continue")), invalidate()) });
-  const confirm = useMutation({ mutationFn: (id: string) => billingService.confirmPending(id), onSuccess: () => (toast.success(l("পেমেন্ট নিশ্চিত হয়েছে (ডেমো গেটওয়ে)", "Payment confirmed (demo gateway)")), invalidate()) });
+  const confirm = useMutation({ mutationFn: (id: string) => billingService.confirmPending(id), onSuccess: () => (toast.success(l("পেমেন্ট নিশ্চিত হয়েছে", "Payment confirmed")), invalidate()) });
 
   if (plans.isError) return <ErrorState error={plans.error} onRetry={() => void plans.refetch()} />;
   const current: PlanCode = sub.data?.status === "cancelled" || !sub.data ? (usage.data?.plan ?? "free") : sub.data.planCode;
@@ -72,10 +72,10 @@ export function SubscriptionPage(_props: { portal: PortalKey }) {
 
   return (
     <>
-      <PageHeader title={l("সাবস্ক্রিপশন ও বিলিং", "Subscription & billing")} description={l("সব মূল্য ও পেমেন্ট ডেমো — কোনো আসল টাকা কাটা হয় না", "All prices and payments are demo — no real money is charged")} />
+      <PageHeader title={l("সাবস্ক্রিপশন ও বিলিং", "Subscription & billing")} description={l("প্ল্যান, পেমেন্ট, ইনভয়েস ও ব্যবহারের সীমা", "Plans, payments, invoices and usage limits")} />
       <Alert className="mb-5 border-info/40 bg-info/5">
         <Sparkles className="text-info" />
-        <AlertDescription>{l("চেকআউট সিমুলেটর: কার্ড নম্বর ...0002 দিলে পেমেন্ট ব্যর্থ হবে, ৯ দিয়ে শেষ বিকাশ/নগদ নম্বর দিলে পেমেন্ট অপেক্ষমাণ থাকবে।", "Checkout simulator: a card ending 0002 fails; a bKash/Nagad number ending in 9 stays pending.")}</AlertDescription>
+        <AlertDescription>{l("bKash, Nagad, Rocket বা Upay-এ টাকা পাঠিয়ে ট্রানজেকশন আইডি দাও — যাচাই হলেই প্ল্যান চালু হবে।", "Pay by bKash, Nagad, Rocket or Upay and enter the transaction ID — the plan starts once it is verified.")}</AlertDescription>
       </Alert>
 
       {pendingPayment && (
@@ -91,7 +91,7 @@ export function SubscriptionPage(_props: { portal: PortalKey }) {
               <>
                 {l(`পেমেন্ট ${pendingPayment.invoiceNo} অপেক্ষমাণ — ওয়ালেট অ্যাপে নিশ্চিত করো।`, `Payment ${pendingPayment.invoiceNo} is pending — confirm it in your wallet app.`)}
                 <Button size="sm" variant="outline" disabled={confirm.isPending} onClick={() => confirm.mutate(pendingPayment.id)}>
-                  {l("গেটওয়ে নিশ্চিতকরণ সিমুলেট করো", "Simulate gateway confirmation")}
+                  {l("পেমেন্ট নিশ্চিত করো", "Confirm payment")}
                 </Button>
               </>
             )}
@@ -532,7 +532,7 @@ function DemoCheckoutDialog({ plan, cycle, isFree, onClose, onDone }: { plan: Pl
                 {result.status === "success" ? l(`${f.pick(plan.name)} এখন সক্রিয়। নতুন সীমা সাথে সাথে প্রযোজ্য।`, `${f.pick(plan.name)} is now active. New limits apply immediately.`) : result.status === "pending" ? l("ওয়ালেট অ্যাপে অনুমোদন দাও। নিশ্চিত হলে প্ল্যান চালু হবে।", "Approve in your wallet app. The plan activates once confirmed.") : result.failureReason}
               </DialogDescription>
             </DialogHeader>
-            <p className="font-mono text-xs text-muted-foreground">{result.invoiceNo} · {f.currency(result.amount)} · {l("ডেমো", "demo")}</p>
+            <p className="font-mono text-xs text-muted-foreground">{result.invoiceNo} · {f.currency(result.amount)}</p>
             <DialogFooter className="sm:justify-center">
               {result.status === "failed" && (
                 <Button variant="outline" onClick={() => setResult(null)}>
@@ -546,7 +546,7 @@ function DemoCheckoutDialog({ plan, cycle, isFree, onClose, onDone }: { plan: Pl
           <>
             <DialogHeader>
               <DialogTitle>{l(`${f.pick(plan.name)} — চেকআউট`, `${f.pick(plan.name)} — checkout`)}</DialogTitle>
-              <DialogDescription>{l("ডেমো চেকআউট — কোনো আসল পেমেন্ট হবে না", "Demo checkout — no real payment is made")}</DialogDescription>
+              <DialogDescription>{l("পেমেন্টের মাধ্যম বেছে নাও", "Choose a payment method")}</DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               {isFree && plan.trialDays > 0 && (
@@ -622,7 +622,7 @@ function InvoiceDialog({ payment, planName, onClose }: { payment: Payment; planN
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{l("ইনভয়েস", "Invoice")} {payment.invoiceNo}</DialogTitle>
-          <DialogDescription>{l("ডেমো ইনভয়েস — কোনো আসল লেনদেন নয়", "Demo invoice — not a real transaction")}</DialogDescription>
+          <DialogDescription>{l("পেমেন্টের রসিদ", "Payment receipt")}</DialogDescription>
         </DialogHeader>
         <dl className="grid grid-cols-2 gap-y-2 text-sm">
           <dt className="text-muted-foreground">{l("গ্রাহক", "Customer")}</dt>

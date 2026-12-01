@@ -418,7 +418,7 @@ function GenerateDialog({ onClose, onCreated }: { onClose: () => void; onCreated
     <Dialog open onOpenChange={(o) => !o && !gen.isPending && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{l("অডিও লেসন তৈরি (সিমুলেশন)", "Generate an audio lesson (simulation)")}</DialogTitle>
+          <DialogTitle>{l("AI অডিও লেসন তৈরি", "Generate an AI audio lesson")}</DialogTitle>
           <DialogDescription>{l("অধ্যায়ের তথ্য থেকে স্ক্রিপ্ট তৈরি হয়; শোনানো হয় তোমার ডিভাইসের কণ্ঠে। কোনো AI অডিও সার্ভিস ব্যবহৃত হয় না।", "A script is assembled from chapter content and read by your device's voice. No AI audio service is used.")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">

@@ -1,3 +1,4 @@
+import { recallBlob, rememberBlob } from "@/lib/offline-cache";
 import { isRemote, remote } from "./core/remote";
 
 /**
@@ -45,13 +46,27 @@ export const speechService = {
   /** Server speech is available (API mode). */
   available: () => isRemote(),
 
+  /** The spoken text as audio; kept for offline listening (and served from there without internet). */
+  async audioBlob(text: string, language: "bn" | "en", voice: "female" | "male" = "female"): Promise<Blob> {
+    const key = `${voice}|${language}|${text.slice(0, 2500)}`;
+    try {
+      const res = await remote.post<{ mediaType: string; data: string }>("/speech", { text: text.slice(0, 2500), language, voice });
+      const blob = b64ToBlob(res.data, res.mediaType || "audio/wav");
+      void rememberBlob(key, blob);
+      return blob;
+    } catch (error) {
+      const saved = await recallBlob(key);
+      if (saved) return saved;
+      throw error;
+    }
+  },
+
   /** An object URL of the spoken text (WAV). */
   async audioUrl(text: string, language: "bn" | "en", voice: "female" | "male" = "female"): Promise<string> {
     const key = `${voice}|${language}|${text}`;
     const hit = cache.get(key);
     if (hit) return hit;
-    const res = await remote.post<{ mediaType: string; data: string }>("/speech", { text: text.slice(0, 2500), language, voice });
-    const url = URL.createObjectURL(b64ToBlob(res.data, res.mediaType || "audio/wav"));
+    const url = URL.createObjectURL(await speechService.audioBlob(text, language, voice));
     cache.set(key, url);
     if (cache.size > CACHE_SIZE) {
       const [oldKey, oldUrl] = cache.entries().next().value!;

@@ -114,7 +114,7 @@ export function ParentChildren() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{l("সন্তান যুক্ত করুন", "Link your child")}</DialogTitle>
-            <DialogDescription>{pending ? l("আপনার মোবাইলে পাঠানো OTP দিন (ডেমো: 123456)।", "Enter the OTP sent to your phone (demo: 123456).") : l(`শিক্ষার্থীর সেটিংস → গোপনীয়তা থেকে লিংক কোড নিন (ডেমো কোড: ${DEMO_LINK_CODE})।`, `Get the link code from the student's Settings → Privacy (demo code: ${DEMO_LINK_CODE}).`)}</DialogDescription>
+            <DialogDescription>{pending ? l("আপনার মোবাইল/ইমেইলে পাঠানো OTP দিন।", "Enter the OTP sent to your phone/email.") : l(`শিক্ষার্থীর সেটিংস → গোপনীয়তা থেকে লিংক কোড নিন (ডেমো কোড: ${DEMO_LINK_CODE})।`, `Get the link code from the student's Settings → Privacy (demo code: ${DEMO_LINK_CODE}).`)}</DialogDescription>
           </DialogHeader>
           {!pending ? (
             <div className="space-y-3">

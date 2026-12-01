@@ -289,7 +289,7 @@ function ExamDetail({ exam, onClose, onDuplicate }: { exam: Exam; onClose: () =>
             {(attempts.data ?? []).map((a: ExamAttempt) => (
               <div key={a.id} className="rounded-lg border p-3 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-medium">{isRemote() ? a.studentId : l("রাফি আহমেদ (ডেমো)", "Rafi Ahmed (demo)")}</span>
+                  <span className="font-medium">{isRemote() ? (a.studentName ?? a.studentId) : l("রাফি আহমেদ", "Rafi Ahmed")}</span>
                   <span className="flex items-center gap-2">
                     <Badge variant="secondary">
                       {f.digits(a.result!.score)}/{f.digits(a.result!.total)} · {a.result!.grade}

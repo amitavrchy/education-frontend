@@ -391,7 +391,7 @@ function ShareDialog({ open, onOpenChange, conversation, studentId, onChanged }:
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{l("কথোপকথন শেয়ার", "Share conversation")}</DialogTitle>
-          <DialogDescription>{l("কথোপকথন ডিফল্টভাবে ব্যক্তিগত। শেয়ার চালু করলে শুধু লিংক থাকা ব্যক্তি দেখতে পারবে (ডেমো লিংক)।", "Conversations are private by default. Sharing creates a link only people with it can open (demo link).")}</DialogDescription>
+          <DialogDescription>{l("কথোপকথন ডিফল্টভাবে ব্যক্তিগত। শেয়ার চালু করলে শুধু লিংক থাকা ব্যক্তি দেখতে পারবে; যেকোনো সময় বন্ধ করা যায়।", "Conversations are private by default. Sharing creates a link only people with it can open; you can turn it off any time.")}</DialogDescription>
         </DialogHeader>
         <label className="flex items-center justify-between gap-3 text-sm">
           {l("আমার নাম দেখাও", "Show my name")}

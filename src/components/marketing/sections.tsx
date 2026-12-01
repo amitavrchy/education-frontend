@@ -71,7 +71,7 @@ export function FinalCta({ title, description }: { title?: string; description?:
             </Link>
           </Button>
           <Button size="lg" variant="outline" className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground" asChild>
-            <Link href={ROUTES.login}>{l("ডেমো অ্যাকাউন্টে লগইন", "Log in with a demo account")}</Link>
+            <Link href={ROUTES.login}>{l("লগইন", "Log in")}</Link>
           </Button>
         </div>
       </div>
@@ -82,5 +82,5 @@ export function FinalCta({ title, description }: { title?: string; description?:
 /** Required label for any illustrative testimonial or quote (§47). */
 export function DemoContentLabel({ className }: { className?: string }) {
   const l = useL();
-  return <p className={cn("text-xs text-muted-foreground", className)}>{l("ডেমো কনটেন্ট — উদাহরণমূলক চরিত্র; প্রকৃত শিক্ষার্থী বা অভিভাবকের মতামত নয়।", "Demo content — illustrative personas, not real student or parent testimonials.")}</p>;
+  return <p className={cn("text-xs text-muted-foreground", className)}>{l("উদাহরণমূলক — প্রকৃত ব্যবহারকারীর মতামত নয়।", "Illustrative — not quotes from real users.")}</p>;
 }

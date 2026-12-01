@@ -33,7 +33,7 @@ export function QuestionPrintView() {
       <header className="mb-6 border-b pb-3">
         <h1 className="text-h2">{l("প্রশ্নপত্র", "Question sheet")}</h1>
         <p className="text-caption">
-          {siteConfig.name} · {f.date(new Date())} · {l("কৃত্রিম ডেমো কনটেন্ট", "Synthetic demo content")}
+          {siteConfig.name} · {f.date(new Date())}
         </p>
       </header>
       {q.isPending ? (

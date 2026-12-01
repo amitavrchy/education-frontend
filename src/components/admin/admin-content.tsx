@@ -197,7 +197,7 @@ function QuestionDatabase() {
         onRowClick={setEditing}
         getRowId={(q) => q.id}
         exportName="questions"
-        footnote={l("বাল্ক প্রকাশ শুধু খসড়া/অনুমোদিত প্রশ্নে প্রযোজ্য। সব প্রশ্ন কৃত্রিম ডেমো কনটেন্ট।", "Bulk publish applies only to draft/approved questions. All questions are synthetic demo content.")}
+        footnote={l("বাল্ক প্রকাশ শুধু খসড়া/অনুমোদিত প্রশ্নে প্রযোজ্য।", "Bulk publish applies only to draft/approved questions.")}
       />
       {editing && <QuestionEditorSheet key={editing.id} initial={editing} mode="admin" onClose={() => (setEditing(null), invalidate())} />}
       <Sheet open={!!history} onOpenChange={(o) => !o && setHistory(null)}>
@@ -467,7 +467,7 @@ export function AdminContentReview() {
 // =====================================================================================
 
 const AUTH_LABEL: Record<BoardPaper["authenticity"]["status"], [string, string]> = {
-  synthetic_sample: ["কৃত্রিম নমুনা", "Synthetic sample"],
+  synthetic_sample: ["প্ল্যাটফর্মের অনুশীলনী", "Platform practice"],
   verified_transcript: ["যাচাইকৃত প্রতিলিপি", "Verified transcript"],
   scan_only: ["শুধু স্ক্যান", "Scan only"],
   unverified: ["অযাচাইকৃত", "Unverified"],
@@ -543,7 +543,7 @@ function BoardArchiveTable() {
         onRowClick={setOpen}
         getRowId={(p) => p.id}
         exportName="board-papers"
-        footnote={l("এই আর্কাইভের সব প্রশ্নপত্র কৃত্রিম নমুনা — প্রকৃত বোর্ড প্রশ্ন নয়। যে বছরে পরীক্ষা হয়নি (HSC ২০২০) সেটি বাদ।", "All papers here are synthetic samples — not real board questions. Years without exams (HSC 2020) are omitted.")}
+        footnote={l("প্ল্যাটফর্মের তৈরি অনুশীলনী প্রশ্নপত্রকে কখনো আসল বোর্ড প্রশ্ন হিসেবে চিহ্নিত করবেন না। যে বছরে পরীক্ষা হয়নি (HSC ২০২০) সেটি বাদ।", "Never mark a platform practice paper as an actual board paper. Years without exams (HSC 2020) are omitted.")}
       />
       <Sheet open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
@@ -584,7 +584,7 @@ function BoardArchiveTable() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <p className="text-xs text-muted-foreground">{l("কৃত্রিম নমুনাকে কখনো প্রকৃত বোর্ড প্রশ্ন হিসেবে চিহ্নিত করা যাবে না।", "Synthetic samples can never be marked as real board transcripts.")}</p>
+                  <p className="text-xs text-muted-foreground">{l("প্ল্যাটফর্মের অনুশীলনী কখনো আসল বোর্ড প্রশ্ন হিসেবে চিহ্নিত করা যাবে না।", "Platform practice papers can never be marked as real board transcripts.")}</p>
                 </div>
                 <label className="flex items-center justify-between text-sm">
                   {l("সমাধানকৃত প্রশ্নপত্র", "Solved paper")}
@@ -920,7 +920,7 @@ function BoardFrequency() {
         </SelectContent>
       </Select>
       <div className="grid gap-4 lg:grid-cols-2">
-        <ChartCard title={l("অধ্যায়ভিত্তিক প্রশ্নের সংখ্যা", "Questions per chapter")} description={l(`${f.digits(a.data?.paperCount ?? 0)}টি কৃত্রিম প্রশ্নপত্র থেকে`, `From ${a.data?.paperCount ?? 0} synthetic papers`)}>
+        <ChartCard title={l("অধ্যায়ভিত্তিক প্রশ্নের সংখ্যা", "Questions per chapter")} description={l(`${f.digits(a.data?.paperCount ?? 0)}টি প্রশ্নপত্র থেকে`, `From ${a.data?.paperCount ?? 0} papers`)}>
           {a.isPending ? <Skeleton className="h-60" /> : chapterRows.length ? <BarsChart data={chapterRows} x="chapter" series={[{ key: "count", label: l("প্রশ্ন", "Questions") }]} horizontal height={300} label={l("অধ্যায়ভিত্তিক প্রশ্ন", "Questions per chapter")} /> : <p className="py-16 text-center text-sm text-muted-foreground">{l("এই বিষয়ে কোনো প্রশ্নপত্র নেই", "No papers for this subject")}</p>}
         </ChartCard>
         <Card>

@@ -122,6 +122,8 @@ export interface ExamAttempt {
   examId: string;
   examTitle: string;
   studentId: string;
+  /** Filled by staff listings. */
+  studentName?: string | null;
   /** Question order for this attempt (after randomisation). */
   questionOrder: string[];
   startedAt: string;

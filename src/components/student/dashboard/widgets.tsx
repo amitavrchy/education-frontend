@@ -376,7 +376,7 @@ function QuickTutor() {
           </button>
         ))}
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">{l("উত্তর ডেমো মক ইঞ্জিন থেকে আসে, উৎসসহ।", "Answers come from the demo mock engine, with sources.")}</p>
+      <p className="mt-3 text-xs text-muted-foreground">{l("AI উত্তর দেয় পাঠ্যবইয়ের উৎসসহ।", "The AI answers with textbook sources.")}</p>
     </Widget>
   );
 }
@@ -727,7 +727,7 @@ function Notices() {
                   {n.source} · {f.relative(n.publishedAt)}
                 </p>
                 <Badge variant="outline" className="text-[10px]">
-                  {n.verified ? l("যাচাইকৃত", "Verified") : l("কৃত্রিম ডেমো — অফিসিয়াল নয়", "Synthetic demo — not official")}
+                  {n.verified ? l("যাচাইকৃত", "Verified") : l("অযাচাইকৃত", "Unverified")}
                 </Badge>
               </li>
             ))}
@@ -750,7 +750,7 @@ function SubscriptionStatus({ d }: { d: DashboardData }) {
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <Badge className="text-sm">{planName[q.data.plan]}</Badge>
-            <span className="text-xs text-muted-foreground">{l("ডেমো প্ল্যান — কোনো চার্জ নেই", "Demo plan — no charges")}</span>
+            <span className="text-xs text-muted-foreground">{l("প্ল্যান ও সীমা", "Plan & limits")}</span>
           </div>
           {(
             [

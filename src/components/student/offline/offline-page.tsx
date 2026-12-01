@@ -25,6 +25,7 @@ import { flashcardService } from "@/services/flashcards.service";
 import { libraryService } from "@/services/library.service";
 import { notesService } from "@/services/notes.service";
 import { usePreferencesStore } from "@/stores/preferences-store";
+import { isRemote } from "@/services/core/remote";
 
 const KIND: Record<OfflineItem["kind"], { icon: typeof BookOpen; bn: string; en: string; href: (refId: string) => string }> = {
   book: { icon: BookOpen, bn: "পাঠ্যবই", en: "Textbooks", href: (id) => `/student/library/${id}` },
@@ -74,7 +75,7 @@ export function OfflinePage() {
     <>
       <PageHeader
         title={l("অফলাইন লার্নিং", "Offline learning")}
-        description={l("ইন্টারনেট ছাড়াও পড়ার জন্য বই, নোট, ফ্ল্যাশকার্ড ও কুইজ ডাউনলোড করো (ডেমো সিমুলেশন)", "Download books, notes, flashcards and quizzes to study without internet (demo simulation)")}
+        description={l("ইন্টারনেট ছাড়াও পড়ার জন্য বই, নোট, ফ্ল্যাশকার্ড, কুইজ ও অডিও এই ডিভাইসে ডাউনলোড করো", "Download books, notes, flashcards, quizzes and audio to this device to study without internet")}
         actions={
           <Button variant="outline" disabled={!online || actions.sync.isPending || (!pending && !conflicts.length)} onClick={() => actions.sync.mutate()}>
             {actions.sync.isPending ? <Loader2 className="animate-spin" /> : <RefreshCw />} {l("এখনই সিঙ্ক", "Sync now")}
@@ -91,12 +92,14 @@ export function OfflinePage() {
             </CardTitle>
             <CardDescription>{online ? l("সব ফিচার ব্যবহার করা যাবে।", "All features are available.") : l("ডাউনলোড করা বিষয়বস্তু খোলা যাবে; AI টিউটর ও সিঙ্ক বন্ধ।", "Downloaded content works; AI tutor and sync are paused.")}</CardDescription>
           </CardHeader>
-          <CardContent>
-            <label className="flex items-center justify-between gap-2 text-sm">
-              {l("অফলাইন মোড সিমুলেট করো (ডেভেলপার)", "Simulate offline (developer)")}
-              <Switch checked={simulateOffline} onCheckedChange={(v) => setPref("simulateOffline", v)} />
-            </label>
-          </CardContent>
+          {!isRemote() && (
+            <CardContent>
+              <label className="flex items-center justify-between gap-2 text-sm">
+                {l("অফলাইন মোড পরীক্ষা করো", "Try offline mode")}
+                <Switch checked={simulateOffline} onCheckedChange={(v) => setPref("simulateOffline", v)} />
+              </label>
+            </CardContent>
+          )}
         </Card>
         <Card className="gap-3">
           <CardHeader>
@@ -126,6 +129,7 @@ export function OfflinePage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1 text-sm">
+            {isRemote() && <p className="text-xs text-muted-foreground">{l("নোট, কার্ড ও উত্তর পড়ার সময়ই সার্ভারে সংরক্ষিত হয়।", "Notes, cards and answers are saved on the server as you study.")}</p>}
             <p className="flex items-center gap-2">
               <CheckCircle2 className="size-4 text-success" /> {l(`${f.digits(list.filter((i) => i.sync === "synced").length)}টি সিঙ্কড`, `${list.filter((i) => i.sync === "synced").length} synced`)}
             </p>

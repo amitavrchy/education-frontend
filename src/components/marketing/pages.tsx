@@ -23,9 +23,11 @@ import { siteConfig } from "@/config/site";
 import type { Plan } from "@/contracts";
 import { useFormat, useL } from "@/i18n";
 import { ROUTES } from "@/lib/constants";
+import { apiClient } from "@/lib/api/client";
 import { mockRequest } from "@/services/core/mock-runtime";
+import { isRemote } from "@/services/core/remote";
 import { plansRepo } from "@/services/billing.service";
-import { CheckList, DemoContentLabel, FinalCta, PageHero, Section } from "./sections";
+import { CheckList, FinalCta, PageHero, Section } from "./sections";
 
 type Icon = ComponentType<{ className?: string }>;
 
@@ -40,7 +42,7 @@ export function FeaturesPage() {
     { id: "voice", icon: Mic, title: l("ভয়েস AI টিউটর", "Voice AI tutor"), desc: l("কথা বলে শেখো — বাংলা, ইংরেজি বা দুটো মিশিয়ে।", "Learn by talking — in Bangla, English or both."), points: [l("পুশ-টু-টক ও হ্যান্ডস-ফ্রি মোড", "Push-to-talk and hands-free modes"), l("লাইভ ট্রান্সক্রিপ্ট, প্লেব্যাক গতি, কণ্ঠ নির্বাচন", "Live transcript, playback speed, voice selection"), l("মৌখিক পরীক্ষা মোড", "Oral exam mode"), l("সেশন থেকে সারাংশ ও ফ্ল্যাশকার্ড", "Summaries and flashcards from sessions")] },
     { id: "photo", icon: Camera, title: l("ছবি তুলে প্রশ্ন সমাধান", "Photo question solver"), desc: l("প্রশ্নের ছবি তোলো বা আপলোড করো, ক্রপ ও ঘোরাও।", "Snap or upload, crop and rotate."), points: [l("লেখা শনাক্তকরণ ও সংশোধন", "Text extraction with correction"), l("বিষয় শনাক্তকরণ ও অধ্যায় নির্বাচন", "Subject detection and chapter selection"), l("ধাপে ধাপে সমাধান, নোটে সংরক্ষণ", "Step-by-step solutions, save to notes")] },
     { id: "curriculum", icon: BookOpen, title: l("কারিকুলাম ও পাঠ্যবই", "Curriculum & textbooks"), desc: l("স্তর → শ্রেণি → বিভাগ → বিষয় → পত্র → অধ্যায় → টপিক → শিখনফল।", "Level → class → group → subject → paper → chapter → topic → outcome."), points: [l("অধ্যায়ের সময়, কঠিনতা, পূর্বশর্ত ও পরীক্ষার গুরুত্ব", "Chapter duration, difficulty, prerequisites and exam relevance"), l("PDF রিডার: বুকমার্ক, হাইলাইট, পৃষ্ঠায় নোট, 'এই পৃষ্ঠা সম্পর্কে AI-কে জিজ্ঞেস'", "PDF reader: bookmarks, highlights, page notes, 'ask AI about this page'"), l("অফলাইন ডাউনলোড ও সংস্করণ সতর্কতা", "Offline downloads and version warnings")] },
-    { id: "questions", icon: FileQuestion, title: l("প্রশ্নব্যাংক ও আর্কাইভ", "Question bank & archives"), desc: l("অধ্যায়, টপিক ও শিখনফল অনুযায়ী প্রশ্ন।", "Questions by chapter, topic and learning outcome."), points: [l("১৫ ধরনের প্রশ্ন, বিস্তারিত সমাধান ও রুব্রিক", "15 question types, full solutions and rubrics"), l("বোর্ড-ধাঁচের প্রশ্নপত্র: ৯ বোর্ড × ১০ বছর (কৃত্রিম নমুনা চিহ্নিত)", "Board-style papers: 9 boards × 10 years (synthetic samples labelled)"), l("স্কুল-কলেজের টেস্ট ও নির্বাচনী পরীক্ষার প্রশ্ন", "School and college test and selection papers"), l("ফ্রিকোয়েন্সি বিশ্লেষণ ও বারবার আসা ধারণা", "Frequency analysis and repeated concepts")] },
+    { id: "questions", icon: FileQuestion, title: l("প্রশ্নব্যাংক ও আর্কাইভ", "Question bank & archives"), desc: l("অধ্যায়, টপিক ও শিখনফল অনুযায়ী প্রশ্ন।", "Questions by chapter, topic and learning outcome."), points: [l("১৫ ধরনের প্রশ্ন, বিস্তারিত সমাধান ও রুব্রিক", "15 question types, full solutions and rubrics"), l("বোর্ড-ধাঁচের অনুশীলনী প্রশ্নপত্র: ৯ বোর্ড × ১০ বছর", "Board-style practice papers: 9 boards × 10 years"), l("স্কুল-কলেজের টেস্ট ও নির্বাচনী পরীক্ষার প্রশ্ন", "School and college test and selection papers"), l("ফ্রিকোয়েন্সি বিশ্লেষণ ও বারবার আসা ধারণা", "Frequency analysis and repeated concepts")] },
     { id: "exams", icon: ClipboardCheck, title: l("অনলাইন পরীক্ষা", "Online exams"), desc: l("অধ্যায়, বিষয়, পূর্ণ সিলেবাস, মডেল টেস্ট ও অ্যাডাপটিভ পরীক্ষা।", "Chapter, subject, full-syllabus, model and adaptive exams."), points: [l("ফুল-স্ক্রিন ফোকাস মোড, টাইমার, প্রশ্ন প্যালেট", "Full-screen focus mode, timer, question palette"), l("স্বয়ংক্রিয় সংরক্ষণ ও সেশন পুনরুদ্ধার", "Autosave and session recovery"), l("টপিক ও কঠিনতা অনুযায়ী ফল বিশ্লেষণ", "Topic and difficulty analysis of results")] },
     { id: "evaluation", icon: PenLine, title: l("হাতের লেখা মূল্যায়ন", "Handwriting evaluation"), desc: l("খাতার ছবি আপলোড করে রুব্রিকভিত্তিক মতামত।", "Upload answer-sheet photos for rubric-based feedback."), points: [l("একাধিক পৃষ্ঠা, পুনর্বিন্যাস, ক্রপ", "Multiple pages, reorder, crop"), l("AI আনুমানিক নম্বর, শিক্ষক-পর্যালোচিত ও চূড়ান্ত নম্বর আলাদা", "AI estimate, teacher-reviewed and final marks kept distinct"), l("বাদ পড়া পয়েন্ট ও উন্নতির পরামর্শ", "Missing points and improvement tips")] },
     { id: "planner", icon: Calendar, title: l("স্টাডি প্ল্যানার", "Study planner"), desc: l("দৈনিক, সাপ্তাহিক ও মাসিক পরিকল্পনা।", "Daily, weekly and monthly plans."), points: [l("ক্যালেন্ডার, টাইমলাইন, টাস্ক লিস্ট ও সাপ্তাহিক বোর্ড", "Calendar, timeline, task list and weekly board"), l("টেনে এনে পুনঃনির্ধারণ, মিস করা টাস্ক", "Drag to reschedule, missed tasks"), l("পরীক্ষার কাউন্টডাউন ও রিভিশন সময়সূচি", "Exam countdown and revision schedule")] },
@@ -158,7 +160,7 @@ export function PricingPage() {
             ))}
           </div>
         )}
-        <p className="mt-6 text-center text-xs text-muted-foreground">{l("ডেমো মূল্য — প্রকৃত মূল্য নয়। ডেমোতে কোনো আসল পেমেন্ট নেওয়া হয় না।", "Demo prices — not real pricing. No real payment is taken in the demo.")}</p>
+        <p className="mt-6 text-center text-xs text-muted-foreground">{l("bKash, Nagad, Rocket বা Upay-এ পেমেন্ট করা যায়। মূল্য টাকায়, ভ্যাটসহ।", "Pay by bKash, Nagad, Rocket or Upay. Prices in taka, VAT included.")}</p>
       </Section>
       <Section muted title={l("মূল্য সংক্রান্ত প্রশ্ন", "Pricing questions")}>
         <FaqList items={FAQ_ITEMS.filter((x) => x.topic === "billing")} />
@@ -178,7 +180,6 @@ interface AudienceDef {
   icon: Icon;
   blocks: { icon: Icon; title: [string, string]; text: [string, string] }[];
   checklist: [string, string][];
-  demo: { role: [string, string]; email: string };
   cta: [string, string];
   ctaHref: string;
 }
@@ -196,7 +197,6 @@ const AUDIENCES: Record<"parents" | "teachers", AudienceDef> = {
       { icon: Lock, title: ["গোপনীয়তা", "Privacy"], text: ["কোন তথ্য দেখবেন তা শিক্ষার্থী নিজে ঠিক করে।", "The student decides what you can see."] },
     ],
     checklist: [["একাধিক সন্তান সংযুক্ত করা যায়", "Link multiple children"], ["রিপোর্ট ডাউনলোড", "Download reports"], ["ফ্যামিলি প্ল্যানে সবাই", "Everyone on the family plan"], ["AI চ্যাট ডিফল্টভাবে দেখা যায় না", "AI chats hidden by default"]],
-    demo: { role: ["অভিভাবক ডেমো", "Parent demo"], email: "parent@shikkha.ai" },
     cta: ["অভিভাবক অ্যাকাউন্ট খুলুন", "Create a parent account"],
     ctaHref: ROUTES.register,
   },
@@ -212,7 +212,6 @@ const AUDIENCES: Record<"parents" | "teachers", AudienceDef> = {
       { icon: ShieldCheck, title: ["কনটেন্ট পর্যালোচনা", "Content review"], text: ["খসড়া → জমা → পর্যালোচনা → অনুমোদন → প্রকাশ কর্মপ্রবাহ।", "Draft → submitted → in review → approved → published workflow."] },
     ],
     checklist: [["সংশোধন প্রস্তাব ও মন্তব্য", "Suggested corrections and comments"], ["শিক্ষার্থীর পারফরম্যান্স ওভারভিউ", "Student performance overview"], ["রুব্রিক লাইব্রেরি", "Rubric library"], ["পর্যালোচক বিশ্লেষণ", "Reviewer analytics"]],
-    demo: { role: ["শিক্ষক ডেমো", "Teacher demo"], email: "teacher@shikkha.ai" },
     cta: ["শিক্ষক হিসেবে যোগ দিন", "Join as a teacher"],
     ctaHref: "/contact?topic=teacher",
   },
@@ -233,9 +232,6 @@ export function AudiencePage({ audience }: { audience: keyof typeof AUDIENCES })
               <Link href={a.ctaHref}>
                 {l(...a.cta)} <ArrowRight />
               </Link>
-            </Button>
-            <Button size="lg" variant="outline" asChild>
-              <Link href={`${ROUTES.login}?demo=${encodeURIComponent(a.demo.email)}`}>{l(...a.demo.role)}</Link>
             </Button>
           </>
         }
@@ -260,9 +256,6 @@ export function AudiencePage({ audience }: { audience: keyof typeof AUDIENCES })
       <Section muted title={l("আরও যা পাবেন", "Also included")}>
         <div className="mx-auto max-w-xl">
           <CheckList items={a.checklist.map((c) => l(...c))} />
-          <p className="mt-6 text-sm text-muted-foreground">
-            {l("ডেমো অ্যাকাউন্ট:", "Demo account:")} <span className="font-mono">{a.demo.email}</span> · {l("যেকোনো পাসওয়ার্ড", "any password")}
-          </p>
         </div>
       </Section>
       <FinalCta />
@@ -278,12 +271,12 @@ const FAQ_ITEMS: { topic: "general" | "ai" | "content" | "billing" | "privacy"; 
   { topic: "general", q: [`${siteConfig.name} কী?`, `What is ${siteConfig.name}?`], a: ["SSC ও HSC শিক্ষার্থীদের জন্য একটি AI-চালিত শেখার প্ল্যাটফর্ম — AI টিউটর, প্রশ্নব্যাংক, পরীক্ষা, স্টাডি প্ল্যানার ও বিশ্লেষণসহ।", "An AI-powered learning platform for SSC and HSC students — with an AI tutor, question bank, exams, planner and analytics."] },
   { topic: "general", q: ["কোন শ্রেণি ও বিভাগ সমর্থিত?", "Which classes and groups are supported?"], a: ["৯ম–১২শ শ্রেণি; বিজ্ঞান, ব্যবসায় শিক্ষা ও মানবিক; বাংলা ও ইংরেজি ভার্সন।", "Classes 9–12; science, business studies and humanities; Bangla and English versions."] },
   { topic: "general", q: ["মোবাইলে ব্যবহার করা যাবে?", "Can I use it on mobile?"], a: ["হ্যাঁ — ওয়েবসাইট মোবাইল ব্রাউজারে চলে, আর Android/iOS অ্যাপ শীঘ্রই আসছে।", "Yes — the website works in mobile browsers and Android/iOS apps are coming soon."] },
-  { topic: "ai", q: ["AI টিউটরের উত্তর কতটা নির্ভরযোগ্য?", "How reliable are the AI tutor's answers?"], a: ["প্রতিটি উত্তরে উৎস ও আত্মবিশ্বাসের মাত্রা দেখানো হয়, উৎস না থাকলে স্পষ্টভাবে বলা হয়। ভুল মনে হলে রিপোর্ট বা শিক্ষকের পর্যালোচনা চাওয়া যায়। এই ডেমোতে উত্তরগুলো সিমুলেটেড।", "Each answer shows its sources and confidence, and says clearly when there is no source. You can report it or request a teacher review. Answers in this demo are simulated."] },
+  { topic: "ai", q: ["AI টিউটরের উত্তর কতটা নির্ভরযোগ্য?", "How reliable are the AI tutor's answers?"], a: ["প্রতিটি উত্তরে উৎস ও আত্মবিশ্বাসের মাত্রা দেখানো হয়, উৎস না থাকলে স্পষ্টভাবে বলা হয়। ভুল মনে হলে রিপোর্ট বা শিক্ষকের পর্যালোচনা চাওয়া যায়।", "Each answer shows its sources and confidence, and says clearly when there is no source. You can report it or request a teacher review."] },
   { topic: "ai", q: ["AI কি আমার হোমওয়ার্ক করে দেবে?", "Will the AI do my homework?"], a: ["AI শেখার জন্য — সক্রেটিক মোড ধাপে ধাপে ভাবতে সাহায্য করে এবং একাডেমিক সততার রিমাইন্ডার দেখায়।", "The AI is for learning — Socratic mode helps you reason step by step and shows academic-integrity reminders."] },
-  { topic: "content", q: ["বোর্ড প্রশ্নগুলো কি আসল?", "Are the board questions real?"], a: ["এই ডেমোর সব বোর্ড-ধাঁচের প্রশ্ন কৃত্রিম নমুনা এবং স্পষ্টভাবে চিহ্নিত। প্রকৃত প্রশ্ন শুধু উৎস ও অনুমতি যাচাইয়ের পরে যোগ হবে।", "Every board-style question in this demo is a clearly labelled synthetic sample. Real papers are added only after source and permission checks."] },
-  { topic: "content", q: ["পাঠ্যবইগুলো কোথা থেকে?", "Where do the textbooks come from?"], a: ["ডেমোতে লাইসেন্সপ্রাপ্ত/নমুনা PDF ব্যবহার করা হয়েছে — অননুমোদিত পুনরুৎপাদন নয়।", "The demo uses licensed/sample PDFs — not unauthorised reproductions."] },
+  { topic: "content", q: ["বোর্ড প্রশ্নগুলো কি আসল?", "Are the board questions real?"], a: ["বোর্ড আর্কাইভের প্রশ্নপত্রগুলো বোর্ডের ধাঁচে তৈরি অনুশীলনী, আসল বোর্ড প্রশ্ন নয় — তা স্পষ্টভাবে লেখা থাকে। প্রকৃত প্রশ্ন শুধু উৎস ও অনুমতি যাচাইয়ের পরে যোগ হবে।", "Board-archive papers are practice papers in the board format, not actual board questions — and they are labelled as such. Real papers are added only after source and permission checks."] },
+  { topic: "content", q: ["পাঠ্যবইগুলো কোথা থেকে?", "Where do the textbooks come from?"], a: ["এনসিটিবির প্রকাশিত পাঠ্যবই, যা সরকার বিনামূল্যে বিতরণ করে।", "NCTB-published textbooks, which the government distributes free of charge."] },
   { topic: "billing", q: ["ফ্রি প্ল্যানে কী আছে?", "What's in the free plan?"], a: ["প্রতিদিন সীমিত AI বার্তা, প্রশ্নব্যাংক, দৈনিক কুইজ ও স্টাডি প্ল্যানার।", "Limited daily AI messages, the question bank, daily quiz and study planner."] },
-  { topic: "billing", q: ["কীভাবে পেমেন্ট করব?", "How do I pay?"], a: ["bKash, Nagad, কার্ড বা ব্যাংক (ডেমোতে সব সিমুলেটেড — কোনো আসল টাকা কাটা হয় না)।", "bKash, Nagad, card or bank (all simulated in the demo — no real money is charged)."] },
+  { topic: "billing", q: ["কীভাবে পেমেন্ট করব?", "How do I pay?"], a: ["bKash, Nagad, Rocket বা Upay-এ টাকা পাঠিয়ে ট্রানজেকশন আইডি দিলে যাচাইয়ের পর প্ল্যান চালু হয়।", "Send money by bKash, Nagad, Rocket or Upay and enter the transaction ID; the plan activates once it is verified."] },
   { topic: "billing", q: ["যেকোনো সময় বাতিল করা যাবে?", "Can I cancel any time?"], a: ["হ্যাঁ। মেয়াদ শেষ পর্যন্ত সব ফিচার থাকবে, তারপর ফ্রি প্ল্যানে ফিরবে।", "Yes. You keep features until the period ends, then return to the free plan."] },
   { topic: "privacy", q: ["১৮ বছরের নিচে হলে?", "What if I'm under 18?"], a: ["অভিভাবকের অনুমতি লাগে না — যেকোনো বয়সের শিক্ষার্থী নিজেই অ্যাকাউন্ট খুলতে পারে।", "No guardian permission is needed — students of any age can sign up on their own."] },
   { topic: "privacy", q: ["অভিভাবক কি আমার চ্যাট দেখতে পান?", "Can my guardian see my chats?"], a: ["না, ডিফল্টে AI কথোপকথন প্রাইভেট। তুমি চাইলে শেয়ার করতে পারো।", "No — AI conversations are private by default. You can choose to share."] },
@@ -377,9 +370,12 @@ export function ContactPage({ initialTopic }: { initialTopic?: string }) {
   const msg: Record<string, string> = { NAME: l("নাম লিখুন (কমপক্ষে ২ অক্ষর)", "Enter your name (at least 2 characters)"), EMAIL: l("সঠিক ইমেইল দিন", "Enter a valid email"), PHONE: l("সঠিক বাংলাদেশি মোবাইল নম্বর দিন (01XXXXXXXXX)", "Enter a valid Bangladeshi mobile (01XXXXXXXXX)"), MESSAGE: l("বার্তা কমপক্ষে ২০ অক্ষর", "Message must be at least 20 characters"), MESSAGE_LONG: l("বার্তা ২০০০ অক্ষরের মধ্যে রাখুন", "Keep the message under 2000 characters") };
   const send = useMutation({
     mutationFn: async (v: ContactForm) => {
-      void v; // A real adapter would POST this to the support API.
-      await mockRequest(900, { requiresNetwork: true });
-      return `TKT-${Date.now().toString().slice(-6)}`;
+      if (!isRemote()) {
+        await mockRequest(900, { requiresNetwork: true });
+        return `TKT-${Date.now().toString().slice(-6)}`;
+      }
+      const res = await apiClient.post<{ data: { id: string } }>("/users/contact", { name: v.name, email: v.email, phone: v.phone || undefined, topic: v.topic, message: v.message }, { skipAuth: true });
+      return res.data.id.toUpperCase();
     },
     onSuccess: (id) => (setSent(id), form.reset(), toast.success(l("বার্তা পাঠানো হয়েছে", "Message sent"))),
     onError: () => toast.error(l("পাঠানো যায়নি — সংযোগ পরীক্ষা করে আবার চেষ্টা করুন", "Could not send — check your connection and retry")),
@@ -394,7 +390,7 @@ export function ContactPage({ initialTopic }: { initialTopic?: string }) {
   };
   return (
     <>
-      <PageHero eyebrow={l("যোগাযোগ", "Contact")} title={l("আমরা সাহায্য করতে প্রস্তুত", "We're here to help")} description={l("সাধারণত ১ কর্মদিবসের মধ্যে উত্তর দিই (ডেমো)।", "We usually reply within 1 working day (demo).")} />
+      <PageHero eyebrow={l("যোগাযোগ", "Contact")} title={l("আমরা সাহায্য করতে প্রস্তুত", "We're here to help")} description={l("সাধারণত ১ কর্মদিবসের মধ্যে উত্তর দিই।", "We usually reply within 1 working day.")} />
       <Section>
         <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
           <Card>
@@ -404,7 +400,7 @@ export function ContactPage({ initialTopic }: { initialTopic?: string }) {
                   <CheckCircle2 className="mx-auto size-12 text-success" />
                   <h2 className="mt-3 text-xl font-semibold">{l("ধন্যবাদ! বার্তা পেয়েছি।", "Thanks! We got your message.")}</h2>
                   <p className="text-sm text-muted-foreground">
-                    {l("টিকিট নম্বর", "Ticket number")}: <span className="font-mono">{sent}</span> · {l("এটি একটি সিমুলেশন — কোনো ইমেইল পাঠানো হয়নি।", "This is a simulation — no email was sent.")}
+                    {l("টিকিট নম্বর", "Ticket number")}: <span className="font-mono">{sent}</span> · {l("আমাদের সাপোর্ট টিম শিগগিরই যোগাযোগ করবে।", "Our support team will get back to you soon.")}
                   </p>
                   <Button className="mt-4" variant="outline" onClick={() => setSent(null)}>
                     {l("আরেকটি বার্তা", "Send another")}
@@ -464,8 +460,8 @@ export function ContactPage({ initialTopic }: { initialTopic?: string }) {
           </Card>
           <div className="space-y-3">
             {[
-              [Mail, l("ইমেইল", "Email"), "support@example.com"],
-              [Phone, l("হেল্পলাইন", "Helpline"), l("০১৭০০-০০০০০০ (ডেমো)", "01700-000000 (demo)")],
+              ...(siteConfig.supportEmail ? [[Mail, l("ইমেইল", "Email"), siteConfig.supportEmail]] : []),
+              ...(siteConfig.supportPhone ? [[Phone, l("হেল্পলাইন", "Helpline"), siteConfig.supportPhone]] : []),
               [MapPin, l("ঠিকানা", "Address"), l("ঢাকা, বাংলাদেশ", "Dhaka, Bangladesh")],
             ].map(([I, t, v]) => {
               const IconC = I as Icon;
@@ -521,9 +517,8 @@ export function AboutPage() {
       </Section>
       <Section muted title={l("স্বচ্ছতা", "Transparency")}>
         <div className="mx-auto max-w-3xl space-y-3 text-muted-foreground">
-          <p>{l("এই সংস্করণটি একটি ফ্রন্টএন্ড প্রোটোটাইপ। AI উত্তর, ভয়েস, OCR, পেমেন্ট ও নোটিফিকেশন সিমুলেটেড এবং ডেটা আপনার ব্রাউজারেই থাকে।", "This build is a frontend prototype. AI answers, voice, OCR, payments and notifications are simulated, and data stays in your browser.")}</p>
-          <p>{l("সব একাডেমিক কনটেন্ট কৃত্রিম নমুনা; আমরা কোনো শিক্ষা বোর্ড বা প্রকাশকের সাথে সম্পৃক্ত নই।", "All academic content is synthetic; we are not affiliated with any education board or publisher.")}</p>
-          <p className="text-sm">{l(`নাম "${siteConfig.name}" একটি অস্থায়ী কাজের নাম।`, `The name "${siteConfig.name}" is a temporary working name.`)}</p>
+          <p>{l("AI উত্তর পাঠ্যবইয়ের নির্দিষ্ট পৃষ্ঠা থেকে আসে এবং উৎস দেখায়; উৎস না পেলে তা স্পষ্টভাবে বলে।", "AI answers come from specific textbook pages and show their source; when no source is found, the answer says so.")}</p>
+          <p>{l("আমরা একটি স্বাধীন প্ল্যাটফর্ম — কোনো শিক্ষা বোর্ড বা প্রকাশকের অফিসিয়াল সেবা নই। বোর্ড-ধাঁচের প্রশ্নপত্রগুলো অনুশীলনী, আসল বোর্ড প্রশ্ন নয়।", "We are an independent platform — not an official service of any education board or publisher. Board-style papers are practice papers, not actual board questions.")}</p>
         </div>
       </Section>
       <FinalCta />
@@ -570,7 +565,6 @@ function LegalPage({ title, updated, sections, children }: { title: [string, str
           </ol>
         </nav>
         <article className="max-w-3xl space-y-8">
-          <div className="rounded-xl border border-warning/50 bg-warning/10 p-4 text-sm">{l("খসড়া ডেমো নথি — প্রোডাকশনে ব্যবহারের আগে আইনি পর্যালোচনা প্রয়োজন।", "Draft demo document — requires legal review before production use.")}</div>
           {children}
           {sections.map((s, i) => (
             <section key={i} id={`s${i + 1}`} className="scroll-mt-24">
@@ -620,7 +614,6 @@ export function PrivacyPage() {
         { h: ["শিশু ও কিশোরদের গোপনীয়তা", "Children's privacy"], p: [["যেকোনো বয়সের শিক্ষার্থী অভিভাবকের অনুমতি ছাড়াই অ্যাকাউন্ট খুলতে পারে।", "Students of any age can sign up without guardian permission."], ["AI কথোপকথন ডিফল্টভাবে প্রাইভেট — অভিভাবক অনুমতি ছাড়া দেখতে পান না।", "AI conversations are private by default — guardians cannot see them without permission."]] },
         { h: ["কারা দেখতে পায়", "Who can see your data"], p: [["অভিভাবক শুধু শিক্ষার্থী যতটুকু শেয়ার করে ততটুকু দেখতে পান (যেমন অগ্রগতি ও ফল)।", "Guardians see only what the student shares (e.g. progress and results)."]] },
         { h: ["সংরক্ষণ ও মুছে ফেলা", "Retention & deletion"], p: [["সেটিংস থেকে ডেটা রপ্তানি বা অ্যাকাউন্ট মুছে ফেলার অনুরোধ করা যায়; ৩০ দিনের মধ্যে বাতিলযোগ্য।", "Request a data export or account deletion from Settings; cancellable within 30 days."]] },
-        { h: ["এই ডেমো সম্পর্কে", "About this demo"], p: [["এই প্রোটোটাইপে কোনো প্রকৃত আচরণগত ট্র্যাকিং বা সংবেদনশীল তথ্য স্থানান্তর হয় না; ডেটা আপনার ব্রাউজারেই থাকে। প্রোডাকশনে আইনি ও নিরাপত্তা সম্মতির জন্য ব্যাকএন্ড নিয়ন্ত্রণ ও স্বাধীন পর্যালোচনা প্রয়োজন।", "This prototype performs no real behavioural tracking or sensitive data transfer; data stays in your browser. Production compliance requires backend controls and independent review."]] },
       ]}
     >
       <div className="grid gap-3 sm:grid-cols-3">
@@ -680,4 +673,3 @@ export function AccessibilityPage() {
   );
 }
 
-export { DemoContentLabel };

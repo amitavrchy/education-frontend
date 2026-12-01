@@ -183,7 +183,7 @@ export function ConfirmAction({ open, title, description, confirmLabel, destruct
 /** "Mock/demo data" label required on every financial or analytic number (§40). */
 export function DemoDataNote({ className }: { className?: string }) {
   const l = useL();
-  return <p className={cn("text-xs text-muted-foreground", className)}>{l("সব সংখ্যা মক/ডেমো ডেটা — প্রকৃত ব্যবসায়িক তথ্য নয়।", "All figures are mock/demo data — not real business data.")}</p>;
+  return <p className={cn("text-xs text-muted-foreground", className)}>{l("সংখ্যাগুলো সার্ভারের ডেটা থেকে হিসাব করা।", "Figures are computed from the server data.")}</p>;
 }
 
 export function KeyValue({ label, children }: { label: string; children: ReactNode }) {

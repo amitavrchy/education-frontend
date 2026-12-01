@@ -95,7 +95,7 @@ export function AdminUsers() {
         onRowClick={setOpen}
         getRowId={(u) => u.id}
         exportName="users"
-        footnote={l("সব ব্যবহারকারী কৃত্রিম ডেমো রেকর্ড — কোনো প্রকৃত শিক্ষার্থীর তথ্য নেই।", "All users are synthetic demo records — no real student data.")}
+        footnote={l("শিক্ষার্থীর তথ্য গোপনীয় — শুধু প্রয়োজনে দেখুন।", "Student data is confidential — view only when needed.")}
       />
       {open && <UserDetail user={open} canManage={can("users.manage")} canRoles={can("roles.manage")} onClose={() => setOpen(null)} />}
     </>

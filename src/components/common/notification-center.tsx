@@ -22,6 +22,7 @@ import { useFormat, useL } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { notificationService } from "@/services";
 import type { PortalKey } from "@/types";
+import { isRemote } from "@/services/core/remote";
 
 export const NOTIFICATION_META: Record<NotificationType, { icon: typeof Bell; bn: string; en: string; tone: string }> = {
   study_reminder: { icon: CalendarClock, bn: "পড়ার রিমাইন্ডার", en: "Study reminder", tone: "bg-primary/10 text-primary" },
@@ -104,9 +105,11 @@ export function NotificationCenter({ portal }: { portal: PortalKey }) {
         description={l(`${f.digits(unread)}টি অপঠিত`, `${unread} unread`)}
         actions={
           <>
-            <Button variant="outline" onClick={() => simulate.mutate()} disabled={simulate.isPending}>
-              <BellRing /> {l("নমুনা নোটিফিকেশন", "Simulate notification")}
-            </Button>
+            {!isRemote() && (
+              <Button variant="outline" onClick={() => simulate.mutate()} disabled={simulate.isPending}>
+                <BellRing /> {l("নমুনা নোটিফিকেশন", "Try a notification")}
+              </Button>
+            )}
             <Button variant="outline" disabled={!unread || actions.markAllRead.isPending} onClick={() => actions.markAllRead.mutate(undefined, { onSuccess: () => toast.success(l("সব পঠিত হিসেবে চিহ্নিত", "All marked as read")) })}>
               <CheckCheck /> {l("সব পঠিত", "Mark all read")}
             </Button>
@@ -121,7 +124,7 @@ export function NotificationCenter({ portal }: { portal: PortalKey }) {
       {permission === "default" && (
         <Card className="mb-4 flex-row items-center gap-3 border-info/40 bg-info/5 p-4">
           <BellRing className="size-5 shrink-0 text-info" />
-          <p className="flex-1 text-sm">{l("ব্রাউজার পুশ নোটিফিকেশন চালু করলে অ্যাপ বন্ধ থাকলেও রিমাইন্ডার পাবে (ডেমোতে শুধু এই ডিভাইসে)।", "Enable browser push to get reminders even when the app is in the background (demo: this device only).")}</p>
+          <p className="flex-1 text-sm">{l("ব্রাউজার নোটিফিকেশন চালু করলে অন্য ট্যাবে থাকলেও নতুন বার্তা দেখতে পাবে।", "Enable browser notifications to see new messages while you are in another tab.")}</p>
           <Button size="sm" onClick={() => void Notification.requestPermission().then(() => force((x) => x + 1))}>
             {l("চালু করো", "Enable")}
           </Button>

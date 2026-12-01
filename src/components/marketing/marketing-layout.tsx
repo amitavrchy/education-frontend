@@ -104,7 +104,7 @@ function Footer() {
         <div className="space-y-3">
           <Logo />
           <p className="max-w-xs text-sm text-muted-foreground">{l(siteConfig.tagline, "AI-powered learning for SSC and HSC students in Bangladesh")}</p>
-          <p className="text-xs text-muted-foreground">{l("ডেমো সংস্করণ: সব একাডেমিক কনটেন্ট কৃত্রিম নমুনা; কোনো বোর্ডের সাথে সম্পৃক্ত নয়।", "Demo build: all academic content is synthetic; not affiliated with any education board.")}</p>
+          <p className="text-xs text-muted-foreground">{l("এনসিটিবি শিক্ষাক্রমভিত্তিক স্বাধীন শিক্ষা প্ল্যাটফর্ম; কোনো শিক্ষা বোর্ডের অফিসিয়াল সেবা নয়।", "An independent learning platform based on the NCTB curriculum; not an official education board service.")}</p>
         </div>
         {columns.map((col) => (
           <div key={col.title}>

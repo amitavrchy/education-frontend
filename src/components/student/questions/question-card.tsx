@@ -186,7 +186,7 @@ export function QuestionSolution({ q }: { q: Question }) {
       ) : null}
       <p className="text-xs text-muted-foreground">
         {l("উৎস", "Source")}: {q.source.label}
-        {q.source.page ? ` · ${l("পৃষ্ঠা", "p.")} ${q.source.page}` : ""} · {l("কৃত্রিম ডেমো কনটেন্ট", "Synthetic demo content")}
+        {q.source.page ? ` · ${l("পৃষ্ঠা", "p.")} ${q.source.page}` : ""}
       </p>
     </div>
   );

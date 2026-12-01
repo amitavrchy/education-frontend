@@ -10,6 +10,7 @@ import { canAccessPortal, hasPermission } from "@/lib/auth/permissions";
 import { ROUTES } from "@/lib/constants";
 import { isSessionExpired, useAuthStore } from "@/stores/auth-store";
 import type { PortalKey, WithChildren } from "@/types";
+import { isRemote } from "@/services/core/remote";
 import { DemoBanner } from "./demo-banner";
 import { Header } from "./header";
 import { MobileBottomNav } from "./mobile-bottom-nav";
@@ -69,7 +70,7 @@ export function PortalShell({ portal, children }: WithChildren<{ portal: PortalK
         <div className="flex min-w-0 flex-1 flex-col">
           {state === "ok" || state === "denied" ? (
             <>
-              <DemoBanner />
+              {!isRemote() && <DemoBanner />}
               <Header />
               <OfflineBanner portalBase={`/${portal}`} />
             </>

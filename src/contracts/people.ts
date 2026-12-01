@@ -159,7 +159,8 @@ export interface Assignment extends Timestamps {
   dueAt: string;
   totalMarks: number;
   status: "draft" | "assigned" | "closed";
-  attachments: { name: string; sizeKb: number }[];
+  /** `fileId`: the uploaded file on the server (API mode), downloadable at /uploads/:id. */
+  attachments: { name: string; sizeKb: number; fileId?: string }[];
   linkedExamId?: string;
 }
 

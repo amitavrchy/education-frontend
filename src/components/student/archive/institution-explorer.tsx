@@ -65,7 +65,7 @@ export function InstitutionExplorer() {
 
   return (
     <>
-      <PageHeader title={l("স্কুল-কলেজের প্রশ্ন", "School & college question archive")} description={l("প্রতিষ্ঠানের পরীক্ষার প্রশ্নপত্র — শিক্ষক ও প্রতিষ্ঠানের আপলোড করা (কৃত্রিম ডেমো)", "Institution exam papers uploaded by teachers and schools (synthetic demo)")} />
+      <PageHeader title={l("স্কুল-কলেজের প্রশ্ন", "School & college question archive")} description={l("প্রতিষ্ঠানের পরীক্ষার প্রশ্নপত্র — শিক্ষক ও প্রতিষ্ঠানের আপলোড করা", "Institution exam papers uploaded by teachers and schools")} />
       <Tabs defaultValue="papers">
         <TabsList className="mb-4">
           <TabsTrigger value="papers">{l("প্রশ্নপত্র", "Papers")}</TabsTrigger>

@@ -17,6 +17,8 @@ export const accountService = {
   setTwoFactor: (enabled: boolean) => remote.post<{ twoFactor: boolean }>("/auth/two-factor", { enabled }),
   sessions: () => remote.get<ActiveSession[]>("/auth/sessions"),
   revokeSession: (id: string) => remote.delete<void>(`/auth/sessions/${id}`),
+  /** Everything stored about me (data portability). */
+  exportData: () => remote.get<Record<string, unknown>>("/users/me/export"),
   /** Support ticket (help centre) or feedback (settings); the support team is notified. */
   openTicket: (category: string, subject: string, message: string) => remote.post<{ id: string }>("/users/me/tickets", { category, subject, message }),
 };
