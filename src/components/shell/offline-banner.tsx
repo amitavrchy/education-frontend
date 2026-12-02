@@ -33,7 +33,7 @@ export function OfflineBanner({ portalBase }: { portalBase: string }) {
       )}
       {simulated && (
         <button type="button" className="ml-auto text-xs underline" onClick={() => set("simulateOffline", false)}>
-          {l("সিমুলেশন বন্ধ করুন", "Stop simulation")}
+          {l("অনলাইনে ফিরুন", "Go back online")}
         </button>
       )}
     </div>

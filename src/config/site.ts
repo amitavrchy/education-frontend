@@ -11,4 +11,6 @@ export const siteConfig = {
   defaultLanguage: "bn",
   /** Static so marketing pages stay prerenderable (no `new Date()` during render). */
   copyrightYear: 2026,
+  supportEmail: env.NEXT_PUBLIC_SUPPORT_EMAIL,
+  supportPhone: env.NEXT_PUBLIC_SUPPORT_PHONE,
 } as const;

@@ -1,4 +1,5 @@
 import { env } from "@/config/env";
+import { recallJson, rememberJson } from "@/lib/offline-cache";
 import type { ApiErrorBody } from "@/types";
 import { ApiError } from "./api-error";
 
@@ -72,14 +73,21 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     if (token) finalHeaders.set("Authorization", `Bearer ${token}`);
   }
 
+  const url = buildUrl(path, query);
+  const isGet = (init.method ?? "GET").toUpperCase() === "GET";
   let response: Response;
   try {
-    response = await fetch(buildUrl(path, query), {
+    response = await fetch(url, {
       ...init,
       headers: finalHeaders,
       body: body === undefined ? undefined : isFormData ? (body as FormData) : JSON.stringify(body),
     });
   } catch {
+    // No connection: serve the copy saved the last time this was opened (or downloaded).
+    if (isGet && !skipAuth) {
+      const saved = await recallJson<T>(url);
+      if (saved !== undefined) return saved;
+    }
     throw new ApiError("Network error", 0);
   }
 
@@ -97,6 +105,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     if (response.status === 401 && !skipAuth) onUnauthorized();
     throw new ApiError(errorBody.message ?? response.statusText, response.status, errorBody);
   }
+  if (isGet && !skipAuth) void rememberJson(url, payload);
 
   return payload as T;
 }

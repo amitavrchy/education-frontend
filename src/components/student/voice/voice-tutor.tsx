@@ -29,11 +29,12 @@ import { errorText } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import { DEMO_SCRIPTS, voiceService } from "@/services/voice.service";
 import { useDeviceRecognition, useDeviceSpeech, useMicrophone, useNetworkQuality } from "./use-voice-io";
+import { isRemote } from "@/services/core/remote";
 
 type Phase = "idle" | "listening" | "processing" | "speaking" | "paused";
 
 const LANG_CODE: Record<VoiceLanguage, string> = { bn: "bn-BD", en: "en-US", mixed: "bn-BD" };
-const ORIGIN: Record<VoiceTurn["origin"], [string, string]> = { device_speech: ["ডিভাইস স্পিচ", "Device speech"], demo_script: ["ডেমো স্ক্রিপ্ট", "Demo script"], typed: ["টাইপ করা", "Typed"], mock_ai: ["সিমুলেটেড AI", "Simulated AI"] };
+const ORIGIN: Record<VoiceTurn["origin"], [string, string]> = { device_speech: ["ডিভাইস স্পিচ", "Device speech"], demo_script: ["ডেমো স্ক্রিপ্ট", "Demo script"], typed: ["টাইপ করা", "Typed"], mock_ai: isRemote() ? ["AI", "AI"] : ["সিমুলেটেড AI", "Simulated AI"] };
 
 function Waveform({ phase, levels }: { phase: Phase; levels: () => number[] | null }) {
   const [bars, setBars] = useState<number[]>(() => Array(24).fill(0.08));
@@ -134,7 +135,7 @@ export function VoiceTutor() {
       (text) => void handleInput(text, "device_speech"),
       (err) => {
         setPhase((p) => (p === "listening" ? "idle" : p));
-        if (err && err !== "no-speech" && err !== "aborted") toast.error(l("ডিভাইস স্পিচ রিকগনিশন কাজ করেনি — টাইপ করো বা ডেমো স্ক্রিপ্ট ব্যবহার করো।", "Device speech recognition failed — type or use the demo script."));
+        if (err && err !== "no-speech" && err !== "aborted") toast.error(l("ডিভাইস স্পিচ রিকগনিশন কাজ করেনি — টাইপ করে প্রশ্ন করো।", "Device speech recognition failed — type or use the demo script."));
       },
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -143,7 +144,7 @@ export function VoiceTutor() {
   const speakReply = useCallback(
     (text: string) => {
       setPhase("speaking");
-      tts.speak(text, { lang: LANG_CODE[language === "mixed" ? "bn" : language], rate, voiceURI: voiceURI === "auto" ? undefined : voiceURI, muted }, () => {
+      tts.speak(text, { lang: LANG_CODE[language === "mixed" ? "bn" : language], rate, voiceURI: voiceURI === "auto" ? undefined : voiceURI, muted, gender: prefs?.voiceId?.includes("male") && !prefs.voiceId.includes("female") ? "male" : "female" }, () => {
         setPhase((p) => (p === "speaking" ? "idle" : p));
         if (handsFree) window.setTimeout(listen, 300);
       });
@@ -152,7 +153,7 @@ export function VoiceTutor() {
   );
 
   const reply = useMutation({
-    mutationFn: (text: string) => voiceService.adapter.reply({ text, language, mode, oralScenarioId: oralId, subjectId: subjectId === "none" ? undefined : subjectId }),
+    mutationFn: (text: string) => voiceService.adapter.reply({ text, language, mode, oralScenarioId: oralId, subjectId: subjectId === "none" ? undefined : subjectId, studentId, turns: sessionRef.current?.turns.slice(0, -1) }),
     onSuccess: (r) => {
       setLastLatency(r.latencyMs);
       if (r.oralScenarioId) setOralId(r.oralScenarioId);
@@ -257,7 +258,7 @@ export function VoiceTutor() {
     <>
       <PageHeader
         title={l("ভয়েস AI টিউটর", "Voice AI tutor")}
-        description={l("কথা বলে শেখো — AI উত্তর সিমুলেটেড; শোনা/বলা তোমার ডিভাইসের নিজস্ব স্পিচ ফিচার দিয়ে (যদি থাকে)", "Learn by talking — AI replies are simulated; listening/speaking use your device's own speech features (if available)")}
+        description={isRemote() ? l("কথা বলে শেখো — AI উত্তর দেবে ও বাংলায় পড়ে শোনাবে; তোমার কথা শোনে ডিভাইসের স্পিচ রিকগনিশন", "Learn by talking — the AI replies and reads aloud in Bangla; your device's speech recognition listens") : l("কথা বলে শেখো — AI উত্তর সিমুলেটেড; শোনা/বলা তোমার ডিভাইসের নিজস্ব স্পিচ ফিচার দিয়ে (যদি থাকে)", "Learn by talking — AI replies are simulated; listening/speaking use your device's own speech features (if available)")}
         actions={
           quota.data && (
             <div className="w-56 text-sm">
@@ -294,7 +295,7 @@ export function VoiceTutor() {
               <MicOff className="text-destructive" />
               <AlertTitle>{{ denied: l("মাইক্রোফোনের অনুমতি নেই", "Microphone permission denied"), not_found: l("কোনো মাইক্রোফোন পাওয়া যায়নি", "No microphone found"), unsupported: l("এই ব্রাউজারে মাইক্রোফোন সমর্থিত নয়", "Microphone not supported in this browser"), other: l("মাইক্রোফোন চালু করা যায়নি", "Couldn't start the microphone") }[mic.error]}</AlertTitle>
               <AlertDescription>
-                {l("ব্রাউজারের সাইট সেটিংস থেকে অনুমতি দাও। এর মধ্যে টাইপ করে বা ডেমো স্ক্রিপ্ট দিয়ে কথোপকথন চালাতে পারো।", "Allow access in your browser's site settings. Meanwhile you can type or use the demo script.")}
+                {l("ব্রাউজারের সাইট সেটিংস থেকে অনুমতি দাও। এর মধ্যে টাইপ করে কথোপকথন চালাতে পারো।", "Allow access in your browser's site settings. Meanwhile you can type or use the demo script.")}
                 <Button size="sm" variant="outline" className="ml-2" onClick={() => void mic.request()}>
                   {l("আবার চেষ্টা", "Try again")}
                 </Button>
@@ -403,7 +404,7 @@ export function VoiceTutor() {
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
                       <span className="text-xs text-muted-foreground">
                         <Wand2 className="mr-1 inline size-3" />
-                        {l("ডেমো স্ক্রিপ্ট:", "Demo script:")}
+                        {l("উদাহরণ প্রশ্ন:", "Example questions:")}
                       </span>
                       {DEMO_SCRIPTS[language].map((s) => (
                         <button key={s} type="button" disabled={phase === "processing" || phase === "paused"} onClick={() => void handleInput(s, "demo_script")} className="rounded-full border px-2 py-0.5 text-xs hover:bg-accent disabled:opacity-50">
@@ -515,8 +516,8 @@ export function VoiceTutor() {
               </Card>
               <Card className="gap-1 p-4 text-xs text-muted-foreground">
                 <p className="font-medium text-foreground">{l("এটি কীভাবে কাজ করে", "How this works")}</p>
-                <p>{stt.supported ? l("✓ তোমার ব্রাউজারে স্পিচ রিকগনিশন আছে (ডিভাইস ফিচার, প্রোডাকশন মানের নয়)।", "✓ Your browser has speech recognition (a device feature, not production-grade).") : l("✗ এই ব্রাউজারে স্পিচ রিকগনিশন নেই — টাইপ বা ডেমো স্ক্রিপ্ট ব্যবহার করো।", "✗ No speech recognition in this browser — use typing or the demo script.")}</p>
-                <p>{l("AI উত্তর একটি স্থানীয় মক অ্যাডাপ্টার থেকে আসে; ভবিষ্যতে রিয়েলটাইম ভয়েস API যুক্ত করা যাবে।", "AI replies come from a local mock adapter; a realtime voice API can replace it later.")}</p>
+                <p>{stt.supported ? l("✓ তোমার ব্রাউজারে স্পিচ রিকগনিশন আছে।", "✓ Your browser has speech recognition.") : l("✗ এই ব্রাউজারে স্পিচ রিকগনিশন নেই — টাইপ করে প্রশ্ন করো (Chrome/Edge-এ কথা বলা যায়)।", "✗ No speech recognition in this browser — type instead (Chrome/Edge support voice).")}</p>
+                <p>{l("AI উত্তর লেখে, আর বাংলা কণ্ঠ সার্ভার থেকে আসে।", "The AI writes the replies; the Bangla voice comes from the server.")}</p>
                 <p>{l("চেপে ধরে কথা বলার জন্য স্পেসবারও ব্যবহার করা যায়।", "You can also hold the Space bar to talk.")}</p>
               </Card>
             </div>

@@ -17,6 +17,9 @@ import { useCurrentUser } from "@/hooks/use-auth";
 import { useL } from "@/i18n";
 import { usersRepo } from "@/services";
 import { mockRequest, newId, nowIso } from "@/services/core/mock-runtime";
+import { accountService } from "@/services/account.service";
+import { isRemote } from "@/services/core/remote";
+import { siteConfig } from "@/config/site";
 
 const TOPICS = [
   { id: "ai", icon: Bot, bn: "AI টিউটর", en: "AI tutor" },
@@ -27,14 +30,14 @@ const TOPICS = [
 ] as const;
 
 const FAQ: { topic: (typeof TOPICS)[number]["id"]; q: [string, string]; a: [string, string] }[] = [
-  { topic: "ai", q: ["AI টিউটরের উত্তর কি সবসময় সঠিক?", "Are the AI tutor's answers always correct?"], a: ["না। প্রতিটি উত্তরে উৎস ও আত্মবিশ্বাসের মাত্রা দেখানো হয়। সন্দেহ হলে 'শিক্ষকের পর্যালোচনা' চাও বা পাঠ্যবই মিলিয়ে নাও। এই ডেমোতে উত্তর একটি স্থানীয় মক ইঞ্জিন থেকে আসে।", "No. Each answer shows its sources and a confidence level. If in doubt, request a teacher review or check the textbook. In this demo, answers come from a local mock engine."] },
+  { topic: "ai", q: ["AI টিউটরের উত্তর কি সবসময় সঠিক?", "Are the AI tutor's answers always correct?"], a: ["না। প্রতিটি উত্তরে উৎস ও আত্মবিশ্বাসের মাত্রা দেখানো হয়। সন্দেহ হলে 'শিক্ষকের পর্যালোচনা' চাও বা পাঠ্যবই মিলিয়ে নাও।", "No. Each answer shows its sources and a confidence level. If in doubt, request a teacher review or check the textbook."] },
   { topic: "ai", q: ["আমার কথোপকথন কি অভিভাবক দেখতে পান?", "Can my guardian see my conversations?"], a: ["ডিফল্টে না। সেটিংস → গোপনীয়তা থেকে তুমি নিজে চালু করলে তবেই দেখা যাবে।", "Not by default. Only if you turn it on in Settings → Privacy."] },
-  { topic: "ai", q: ["ভয়েস টিউটর কেন মাইক্রোফোন চায়?", "Why does the voice tutor need the microphone?"], a: ["তোমার কথা লেখায় রূপান্তরের জন্য। অনুমতি না দিলে টাইপ করে বা ডেমো স্ক্রিপ্ট দিয়েও ব্যবহার করা যায়।", "To turn your speech into text. Without permission you can type or use the demo script."] },
-  { topic: "learn", q: ["বোর্ড প্রশ্নগুলো কি আসল?", "Are the board questions real?"], a: ["না। এই প্রোটোটাইপের সব বোর্ড-ধাঁচের প্রশ্ন কৃত্রিম নমুনা এবং স্পষ্টভাবে চিহ্নিত।", "No. Every board-style question in this prototype is a clearly labelled synthetic sample."] },
+  { topic: "ai", q: ["ভয়েস টিউটর কেন মাইক্রোফোন চায়?", "Why does the voice tutor need the microphone?"], a: ["তোমার কথা লেখায় রূপান্তরের জন্য। অনুমতি না দিলে টাইপ করেও ব্যবহার করা যায়।", "To turn your speech into text. Without permission you can type instead."] },
+  { topic: "learn", q: ["বোর্ড প্রশ্নগুলো কি আসল?", "Are the board questions real?"], a: ["বোর্ড আর্কাইভের প্রশ্নপত্রগুলো বোর্ডের ধাঁচে তৈরি অনুশীলনী — আসল বোর্ড প্রশ্ন নয়, আর তা স্পষ্টভাবে লেখা থাকে।", "The board archive has practice papers in the board format — not actual board questions, and they are labelled as such."] },
   { topic: "learn", q: ["পরীক্ষার মাঝে ইন্টারনেট চলে গেলে কী হবে?", "What if my internet drops during an exam?"], a: ["উত্তর স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়। সংযোগ ফিরলে বা পরে খুললে যেখানে ছিলে সেখান থেকে চালিয়ে যেতে পারবে।", "Answers autosave. When you reconnect or reopen, you continue where you left off."] },
   { topic: "learn", q: ["দক্ষতার স্কোর কীভাবে হিসাব হয়?", "How is mastery calculated?"], a: ["প্রতিটি উত্তর একটি টপিকের দক্ষতা বদলায়; সাম্প্রতিক উত্তরের গুরুত্ব বেশি।", "Every answer updates the topic's mastery; recent answers weigh more."] },
   { topic: "billing", q: ["কীভাবে প্ল্যান বাতিল করব?", "How do I cancel my plan?"], a: ["সাবস্ক্রিপশন পাতায় 'সাবস্ক্রিপশন বাতিল' চাপো। মেয়াদ শেষ পর্যন্ত সব ফিচার থাকবে।", "Use 'Cancel subscription' on the Subscription page. You keep features until the period ends."] },
-  { topic: "billing", q: ["রিফান্ড কীভাবে পাব?", "How do I get a refund?"], a: ["বিলিং ইতিহাসে পেমেন্টের পাশে 'রিফান্ড' চাপো। সাপোর্ট টিম পর্যালোচনা করবে। (ডেমোতে কোনো আসল টাকা নেই।)", "Click 'Refund' next to the payment in billing history. Support will review it. (No real money in the demo.)"] },
+  { topic: "billing", q: ["রিফান্ড কীভাবে পাব?", "How do I get a refund?"], a: ["বিলিং ইতিহাসে পেমেন্টের পাশে 'রিফান্ড' চাপো। সাপোর্ট টিম পর্যালোচনা করবে।", "Click 'Refund' next to the payment in billing history. Support will review it."] },
   { topic: "privacy", q: ["আমার ডেটা কীভাবে মুছব?", "How do I delete my data?"], a: ["সেটিংস → অ্যাকাউন্ট ও ডেটা থেকে মুছে ফেলার অনুরোধ করো। ৩০ দিনের মধ্যে বাতিল করা যায়।", "Request deletion in Settings → Account & data. You can cancel within 30 days."] },
   { topic: "privacy", q: ["১৮ বছরের নিচে হলে কী লাগবে?", "What if I'm under 18?"], a: ["কিছু লাগবে না — যেকোনো বয়সের শিক্ষার্থী অভিভাবকের অনুমতি ছাড়াই অ্যাকাউন্ট খুলতে পারে।", "Nothing extra — students of any age can sign up without guardian permission."] },
   { topic: "offline", q: ["ইন্টারনেট ছাড়া কী কী ব্যবহার করা যাবে?", "What works without internet?"], a: ["ডাউনলোড করা বই, নোট, ফ্ল্যাশকার্ড ও কুইজ। AI টিউটর ও সিঙ্কের জন্য ইন্টারনেট লাগে।", "Downloaded books, notes, flashcards and quizzes. The AI tutor and sync need internet."] },
@@ -51,6 +54,7 @@ export function HelpCenter() {
   const list = FAQ.filter((x) => (!topic || x.topic === topic) && (!q || `${x.q.join(" ")} ${x.a.join(" ")}`.toLowerCase().includes(q.toLowerCase())));
   const ticket = useMutation({
     mutationFn: async () => {
+      if (isRemote()) return void (await accountService.openTicket(category, subject.trim(), message.trim() || subject.trim()));
       await mockRequest(600);
       if (user && (await usersRepo.find(user.id))) {
         const acc = await usersRepo.get(user.id);
@@ -58,7 +62,7 @@ export function HelpCenter() {
       }
     },
     onSuccess: () => {
-      toast.success(l("টিকিট খোলা হয়েছে। সাধারণত ২৪ ঘণ্টার মধ্যে উত্তর দেওয়া হয় (ডেমো)।", "Ticket opened. We usually reply within 24 hours (demo)."));
+      toast.success(l("টিকিট খোলা হয়েছে — সাপোর্ট টিম নোটিফিকেশন পেয়েছে। সাধারণত ২৪ ঘণ্টার মধ্যে উত্তর দেওয়া হয়।", "Ticket opened — the support team has been notified. We usually reply within 24 hours."));
       setSubject("");
       setMessage("");
     },
@@ -145,12 +149,16 @@ export function HelpCenter() {
             </CardContent>
           </Card>
           <Card className="gap-2 p-4 text-sm">
-            <p className="flex items-center gap-2">
-              <Mail className="size-4" /> support@shikkha-demo.test
-            </p>
-            <p className="flex items-center gap-2">
-              <Phone className="size-4" /> 16XXX ({l("ডেমো", "demo")})
-            </p>
+            {siteConfig.supportEmail && (
+              <p className="flex items-center gap-2">
+                <Mail className="size-4" /> <a className="hover:underline" href={`mailto:${siteConfig.supportEmail}`}>{siteConfig.supportEmail}</a>
+              </p>
+            )}
+            {siteConfig.supportPhone && (
+              <p className="flex items-center gap-2">
+                <Phone className="size-4" /> <a className="hover:underline" href={`tel:${siteConfig.supportPhone}`}>{siteConfig.supportPhone}</a>
+              </p>
+            )}
             <p className="flex items-center gap-2">
               <MessageCircle className="size-4" />
               <Link className="text-primary hover:underline" href="/student/ai-tutor?new=1&prompt=অ্যাপটি কীভাবে ব্যবহার করব?">

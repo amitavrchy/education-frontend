@@ -27,6 +27,7 @@ import { errorText } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import { audioService } from "@/services/audio.service";
 import { useDeviceSpeech } from "../voice/use-voice-io";
+import { isRemote } from "@/services/core/remote";
 
 const mmss = (s: number, digits: (v: string) => string) => digits(`${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`);
 
@@ -141,7 +142,7 @@ export function AudioCenter() {
                     {p && p.positionSec > 0 && <Progress value={p.completed ? 100 : (p.positionSec / a.durationSec) * 100} className="h-1" aria-label={l("শোনার অগ্রগতি", "Listening progress")} />}
                     <div className="flex flex-wrap items-center gap-1">
                       <Badge variant="outline" className="text-[10px]">
-                        {{ chapter_lesson: l("অধ্যায়", "Chapter"), revision_podcast: l("পডকাস্ট", "Podcast"), generated: l("সিমুলেটেড তৈরি", "Generated (simulated)") }[a.kind]}
+                        {{ chapter_lesson: l("অধ্যায়", "Chapter"), revision_podcast: l("পডকাস্ট", "Podcast"), generated: isRemote() ? l("AI তৈরি", "AI-generated") : l("সিমুলেটেড তৈরি", "Generated (simulated)") }[a.kind]}
                       </Badge>
                       {p?.favorite && <Heart className="size-3.5 fill-destructive text-destructive" />}
                       {p?.downloaded && <Download className="size-3.5 text-muted-foreground" />}
@@ -417,7 +418,7 @@ function GenerateDialog({ onClose, onCreated }: { onClose: () => void; onCreated
     <Dialog open onOpenChange={(o) => !o && !gen.isPending && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{l("অডিও লেসন তৈরি (সিমুলেশন)", "Generate an audio lesson (simulation)")}</DialogTitle>
+          <DialogTitle>{l("AI অডিও লেসন তৈরি", "Generate an AI audio lesson")}</DialogTitle>
           <DialogDescription>{l("অধ্যায়ের তথ্য থেকে স্ক্রিপ্ট তৈরি হয়; শোনানো হয় তোমার ডিভাইসের কণ্ঠে। কোনো AI অডিও সার্ভিস ব্যবহৃত হয় না।", "A script is assembled from chapter content and read by your device's voice. No AI audio service is used.")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">

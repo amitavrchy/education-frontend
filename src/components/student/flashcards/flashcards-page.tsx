@@ -33,6 +33,7 @@ import { flashcardService } from "@/services/flashcards.service";
 import { notesService } from "@/services/notes.service";
 import { tutorService } from "@/services/tutor.service";
 import { StudySession, type SessionMode } from "./study-session";
+import { isRemote } from "@/services/core/remote";
 
 const isDue = (c: Flashcard) => new Date(c.dueAt).getTime() <= Date.now();
 const SOURCE_LABEL: Record<FlashcardDeck["source"], [string, string]> = {
@@ -41,7 +42,7 @@ const SOURCE_LABEL: Record<FlashcardDeck["source"], [string, string]> = {
   notes: ["নোট থেকে", "From notes"],
   conversation: ["কথোপকথন থেকে", "From conversation"],
   incorrect: ["ভুল প্রশ্ন থেকে", "From mistakes"],
-  ai: ["AI তৈরি (সিমুলেটেড)", "AI-generated (simulated)"],
+  ai: isRemote() ? ["AI তৈরি", "AI-generated"] : ["AI তৈরি (সিমুলেটেড)", "AI-generated (simulated)"],
   english_vocab: ["ইংরেজি শব্দভান্ডার", "English vocabulary"],
 };
 
@@ -529,7 +530,7 @@ function GeneratorDialog({ onClose, onCreated }: { onClose: () => void; onCreate
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="size-4 text-primary" /> {l("ফ্ল্যাশকার্ড তৈরি", "Generate flashcards")}
           </DialogTitle>
-          <DialogDescription>{l("AI তৈরি একটি সিমুলেশন — কার্ডগুলো যাচাই করে নিও।", "AI generation is simulated — review the cards.")}</DialogDescription>
+          <DialogDescription>{isRemote() ? l("AI কার্ড লেখে (পাঠ্যবই, নোট বা চ্যাট থেকে) — একবার যাচাই করে নিও।", "The AI writes the cards (from the textbook, a note or a chat) — give them a quick check.") : l("অফলাইন মোড: কার্ড স্থানীয়ভাবে তৈরি হয়।", "Offline mode: cards are made locally.")}</DialogDescription>
         </DialogHeader>
         <Tabs defaultValue="chapter">
           <TabsList className="grid w-full grid-cols-5">

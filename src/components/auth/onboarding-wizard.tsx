@@ -26,6 +26,8 @@ import { onboardingService } from "@/services/onboarding.service";
 import "@/services/study-planner.service";
 import { useAuthStore } from "@/stores/auth-store";
 import { usePreferencesStore } from "@/stores/preferences-store";
+import { institutionsRepo } from "@/services/people.service";
+import { useQuery } from "@tanstack/react-query";
 
 const STEPS = ["basics", "academic", "subjects", "goals", "schedule", "preferences", "review"] as const;
 type Step = (typeof STEPS)[number];
@@ -54,6 +56,7 @@ function Choice({ selected, onClick, children, className }: { selected: boolean;
 }
 
 export function OnboardingWizard() {
+  const institutionsList = useQuery({ queryKey: ["institutions", "suggest"], queryFn: () => institutionsRepo.all(), staleTime: 3_600_000 });
   const t = useT();
   const l = useL();
   const f = useFormat();
@@ -352,12 +355,12 @@ export function OnboardingWizard() {
               </div>
             </Field>
             <Field label={l("শিক্ষাপ্রতিষ্ঠান (ঐচ্ছিক)", "Institution (optional)")} hint={l("প্রতিষ্ঠান যুক্ত থাকলে শিক্ষকের অ্যাসাইনমেন্ট দেখা যাবে", "Linking lets you see your teachers' assignments")}>
-              <Input className="h-10" value={profile.institutionName ?? ""} onChange={(e) => update({ institutionName: e.target.value })} placeholder={l("যেমন: আইডিয়াল মডেল হাই স্কুল (ডেমো)", "e.g. Ideal Model High School (demo)")} list="inst-suggestions" />
+              <Input className="h-10" value={profile.institutionName ?? ""} onChange={(e) => update({ institutionName: e.target.value })} placeholder={l("তোমার স্কুল বা কলেজের নাম", "Your school or college")} list="inst-suggestions" />
             </Field>
             <datalist id="inst-suggestions">
-              <option value="আইডিয়াল মডেল হাই স্কুল (ডেমো)" />
-              <option value="নবদিগন্ত কলেজ (ডেমো)" />
-              <option value="সূর্যোদয় স্কুল অ্যান্ড কলেজ (ডেমো)" />
+              {(institutionsList.data ?? []).map((i) => (
+                <option key={i.id} value={i.name.bn} />
+              ))}
             </datalist>
           </>
         )}

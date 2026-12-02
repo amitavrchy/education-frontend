@@ -31,6 +31,7 @@ import { useFormat, useL } from "@/i18n";
 import { analyticsSeries, audit, ingestionService, kbService } from "@/services/admin.service";
 import { PipelineStepper } from "./admin-books";
 import { DemoDataNote, KeyValue } from "./admin-shared";
+import { isRemote, remote } from "@/services/core/remote";
 
 const COLL_TONE: Record<KbCollection["status"], "secondary" | "outline" | "destructive"> = { ready: "secondary", indexing: "outline", stale: "outline", failed: "destructive" };
 /** Mock price per 1K tokens (BDT) used for cost estimates. */
@@ -40,12 +41,12 @@ export function AdminKnowledgeBase() {
   const l = useL();
   return (
     <>
-      <PageHeader title={l("AI জ্ঞানভান্ডার (RAG)", "AI knowledge base (RAG)")} description={l("সংগ্রহ, ইনজেশন, চাংক, রিট্রিভাল সিমুলেটর, প্রম্পট, মডেল রাউটিং, নীতি, খরচ ও মান মূল্যায়ন — সবকিছু লোকাল মক মডেলে চলে", "Collections, ingestion, chunks, retrieval simulator, prompts, model routing, policy, cost and quality evaluation — all on a local mock model")} />
+      <PageHeader title={l("AI জ্ঞানভান্ডার (RAG)", "AI knowledge base (RAG)")} description={isRemote() ? l("সংগ্রহ, ইনজেশন, চাংক, সার্চ যাচাই, প্রম্পট, নীতি ও মান মূল্যায়ন — উত্তর লেখে AI সার্ভিস (Gemini)", "Collections, ingestion, chunks, retrieval test, prompts, policy and quality evaluation — answers are written by the AI service (Gemini)") : l("সংগ্রহ, ইনজেশন, চাংক, রিট্রিভাল সিমুলেটর, প্রম্পট, মডেল রাউটিং, নীতি, খরচ ও মান মূল্যায়ন — সবকিছু লোকাল মক মডেলে চলে", "Collections, ingestion, chunks, retrieval simulator, prompts, model routing, policy, cost and quality evaluation — all on a local mock model")} />
       <Tabs defaultValue="overview">
         <TabsList className="flex-wrap">
           <TabsTrigger value="overview">{l("সারাংশ", "Overview")}</TabsTrigger>
           <TabsTrigger value="sources">{l("উৎস ও চাংক", "Sources & chunks")}</TabsTrigger>
-          <TabsTrigger value="simulator">{l("কোয়েরি সিমুলেটর", "Query simulator")}</TabsTrigger>
+          <TabsTrigger value="simulator">{l("সার্চ যাচাই", "Retrieval test")}</TabsTrigger>
           <TabsTrigger value="prompts">{l("প্রম্পট", "Prompts")}</TabsTrigger>
           <TabsTrigger value="models">{l("মডেল ও নীতি", "Models & policy")}</TabsTrigger>
           <TabsTrigger value="quality">{l("মান ও লগ", "Quality & logs")}</TabsTrigger>
@@ -81,14 +82,25 @@ function KbOverview() {
   const { index: cur } = useCurriculum();
   const colls = useQuery({ queryKey: ["kb", "collections"], queryFn: () => kbService.collections() });
   const passages = useQuery({ queryKey: ["kb", "passages"], queryFn: () => kbService.passages() });
-  const series = useMemo(() => analyticsSeries(30).map((d) => ({ date: d.date.slice(5), tokens: Math.round(d.aiRequests * 0.62), tokensM: Math.round(d.aiRequests * 0.62) / 1000, cost: Math.round(d.aiRequests * 0.62 * BDT_PER_1K) })), []);
+  const usage = useQuery({
+    queryKey: ["analytics", "ai-usage", 30],
+    queryFn: () => remote.get<{ date: string; input_tokens: number; output_tokens: number; calls: number; costUsd: number }[]>("/analytics/ai-usage", { days: 30 }),
+    enabled: isRemote(),
+  });
+  const series = useMemo(
+    () =>
+      isRemote()
+        ? (usage.data ?? []).map((d) => ({ date: d.date.slice(5), tokens: d.input_tokens + d.output_tokens, tokensM: (d.input_tokens + d.output_tokens) / 1e6, cost: Math.round(d.costUsd * 124.35 * 100) / 100 }))
+        : analyticsSeries(30).map((d) => ({ date: d.date.slice(5), tokens: Math.round(d.aiRequests * 0.62), tokensM: Math.round(d.aiRequests * 0.62) / 1000, cost: Math.round(d.aiRequests * 0.62 * BDT_PER_1K) })),
+    [usage.data],
+  );
   const reindex = useMutation({
     mutationFn: async (c: KbCollection) => {
       await kbService.reindexCollection(c.id);
       await audit(actor, "ai", "kb.reindex", { type: "kb_collection", id: c.id, label: c.name });
       setTimeout(() => void kbService.finishIndexing(c.id).then(() => qc.invalidateQueries({ queryKey: ["kb", "collections"] })), 2500);
     },
-    onSuccess: () => (toast.success(l("রিইনডেক্স শুরু হয়েছে (সিমুলেটেড)", "Reindex started (simulated)")), void qc.invalidateQueries({ queryKey: ["kb", "collections"] })),
+    onSuccess: () => (toast.success(l("রিইনডেক্স শুরু হয়েছে — শেষ হলে অবস্থা হালনাগাদ হবে", "Reindex started — the status updates when it finishes")), void qc.invalidateQueries({ queryKey: ["kb", "collections"] })),
   });
   // Coverage matrix: chapters per subject that have at least one passage.
   const coverage = useMemo(() => {
@@ -150,7 +162,7 @@ function KbOverview() {
             ))}
           </CardContent>
         </Card>
-        <ChartCard title={l("টোকেন ব্যবহার ও খরচ", "Token usage & cost")} description={l("দৈনিক, মক ডেটা", "Daily, mock data")}>
+        <ChartCard title={l("টোকেন ব্যবহার ও খরচ", "Token usage & cost")} description={isRemote() ? l(`দৈনিক · ৩০ দিনে আনুমানিক খরচ ৳${Math.round(series.reduce((s, d) => s + d.cost, 0))}`, `Daily · estimated 30-day cost ৳${Math.round(series.reduce((s, d) => s + d.cost, 0))}`) : l("দৈনিক", "Daily")}>
           <TrendChart data={series} x="date" series={[{ key: "tokensM", label: l("টোকেন (মিলিয়ন)", "Tokens (M)") }]} height={220} label={l("দৈনিক টোকেন", "Daily tokens")} />
           <DemoDataNote className="mt-2" />
         </ChartCard>
@@ -244,7 +256,7 @@ function KbSources() {
         onRowClick={setOpen}
         getRowId={(p) => p.id}
         exportName="kb-chunks"
-        footnote={l("সব উৎস লেবেলযুক্ত নমুনা পাঠ্যবই ও কৃত্রিম অনুচ্ছেদ — প্রকৃত পাঠ্যবইয়ের উদ্ধৃতি নয়।", "All sources are labelled sample textbooks and synthetic passages — not real textbook citations.")}
+        footnote={l("আপলোড করা পাঠ্যবই থেকে তৈরি অনুচ্ছেদ; যে বইয়ের PDF এখনো আপলোড হয়নি সেগুলোর অনুচ্ছেদ অধ্যায়ের রূপরেখা থেকে।", "Passages from uploaded textbooks; books without an uploaded PDF have outline passages.")}
       />
       <Sheet open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
@@ -288,7 +300,7 @@ function QuerySimulator() {
       <Card>
         <CardHeader>
           <CardTitle className="text-base">{l("রিট্রিভাল প্রিভিউ", "Retrieval preview")}</CardTitle>
-          <CardDescription>{l("মক টিউটরের একই কীওয়ার্ড রিট্রিভার ব্যবহার করে", "Uses the same keyword retriever as the mock tutor")}</CardDescription>
+          <CardDescription>{l("টিউটর যে হাইব্রিড (কীওয়ার্ড + এমবেডিং) সার্চ ব্যবহার করে, সেটিই", "The same hybrid (keyword + embedding) search the tutor uses")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="space-y-1">
@@ -309,7 +321,7 @@ function QuerySimulator() {
             </SelectContent>
           </Select>
           <Button className="w-full" disabled={!query.trim() || run.isPending} onClick={() => run.mutate()}>
-            {run.isPending ? <Loader2 className="animate-spin" /> : <Search />} {l("সিমুলেট", "Simulate")}
+            {run.isPending ? <Loader2 className="animate-spin" /> : <Search />} {l("খুঁজুন", "Search")}
           </Button>
         </CardContent>
       </Card>
@@ -318,7 +330,7 @@ function QuerySimulator() {
           <CardTitle className="text-base">{l("শীর্ষ মিলে যাওয়া চাংক", "Top matching chunks")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          {!run.data && !run.isPending && <p className="py-10 text-center text-sm text-muted-foreground">{l("একটি প্রশ্ন লিখে সিমুলেট চাপুন", "Enter a query and press Simulate")}</p>}
+          {!run.data && !run.isPending && <p className="py-10 text-center text-sm text-muted-foreground">{l("একটি প্রশ্ন লিখে খুঁজুন চাপুন", "Enter a query and press Search")}</p>}
           {run.isPending && <Skeleton className="h-40" />}
           {run.data && !run.data.length && (
             <Alert>

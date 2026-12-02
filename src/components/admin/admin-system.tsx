@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
-import { AlertTriangle, Check, KeyRound, Loader2, LogOut, RotateCw, Save, ShieldAlert, X } from "lucide-react";
+import { AlertTriangle, Check, KeyRound, Loader2, LogOut, RotateCw, Save, ShieldAlert, X, Download } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -33,6 +33,8 @@ import { privacyRequestsRepo } from "@/services/people.service";
 import { reportsRepo } from "@/services/question.service";
 import { ROLE_LABEL } from "./admin-people";
 import { ConfirmAction, KeyValue } from "./admin-shared";
+import { isRemote, remote } from "@/services/core/remote";
+import { errorText } from "@/lib/errors";
 
 const SEV_VARIANT: Record<ModerationCase["severity"], "outline" | "secondary" | "destructive"> = { low: "outline", medium: "secondary", high: "destructive", critical: "destructive" };
 const KIND_LABEL: Record<ModerationCase["kind"], [string, string]> = {
@@ -245,6 +247,19 @@ function PrivacyRequests() {
     },
     onSuccess: () => (toast.success(l("হালনাগাদ হয়েছে", "Updated")), void qc.invalidateQueries({ queryKey: ["privacyRequests"] })),
   });
+  const exportFor = async (r: PrivacyRequest) => {
+    try {
+      const data = await remote.get<unknown>(`/users/${r.userId}/export`);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+      a.download = `export-${r.userId}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      await audit(actor, "account", "privacy.export_downloaded", { type: "privacy_request", id: r.id, label: r.userName });
+    } catch (e) {
+      toast.error(errorText(e, l));
+    }
+  };
   if (reqs.isPending) return <Skeleton className="h-40" />;
   return (
     <div className="space-y-2">
@@ -262,6 +277,11 @@ function PrivacyRequests() {
                   {l("শেষ তারিখ", "Due")} {f.date(r.dueAt)} {overdue && `· ${l("মেয়াদোত্তীর্ণ", "overdue")}`} {r.note && `· ${r.note}`}
                 </div>
               </div>
+              {isRemote() && r.type === "data_export" && (
+                <Button size="sm" variant="outline" onClick={() => void exportFor(r)}>
+                  <Download /> {l("ডাউনলোড", "Download")}
+                </Button>
+              )}
               <Select value={r.status} onValueChange={(v) => set.mutate({ r, status: v as PrivacyRequest["status"] })}>
                 <SelectTrigger className="w-40" aria-label={l("অবস্থা", "Status")}>
                   <SelectValue />
@@ -278,7 +298,7 @@ function PrivacyRequests() {
           </Card>
         );
       })}
-      <p className="text-xs text-muted-foreground">{l("ফ্রন্টএন্ড সিমুলেশন — প্রকৃত ডেটা রপ্তানি/মুছে ফেলা ব্যাকএন্ড নিয়ন্ত্রণ ও আইনি পর্যালোচনা ছাড়া হয় না।", "Frontend simulation — real export/deletion requires backend controls and legal review.")}</p>
+      <p className="text-xs text-muted-foreground">{l("ডেটা এক্সপোর্ট: ‘ডাউনলোড’ চাপলে ব্যবহারকারীর সব তথ্যের JSON ফাইল পাওয়া যায় — যাচাই করে ব্যবহারকারীকে পাঠান। অ্যাকাউন্ট মুছে ফেলা: ৩০ দিনের অপেক্ষার পর সম্পন্ন করুন।", "Data export: ‘Download’ gives a JSON file of everything about the user — verify, then send it to them. Account deletion: complete after the 30-day window.")}</p>
     </div>
   );
 }
@@ -292,14 +312,14 @@ export function AdminSecurity() {
   const can = useCan();
   return (
     <>
-      <PageHeader title={l("নিরাপত্তা ও অডিট", "Security & audit")} description={l("ভূমিকা ও পারমিশন ম্যাট্রিক্স, অডিট লগ, নিরাপত্তা সতর্কতা, সেশন, API কী (মক) ও সিস্টেম কনফিগারেশন", "Role & permission matrix, audit logs, security alerts, sessions, API keys (mock) and system configuration")} />
+      <PageHeader title={l("নিরাপত্তা ও অডিট", "Security & audit")} description={l("ভূমিকা ও পারমিশন ম্যাট্রিক্স, অডিট লগ, নিরাপত্তা সতর্কতা, সেশন, ইন্টিগ্রেশন ও সিস্টেম কনফিগারেশন", "Role & permission matrix, audit logs, security alerts, sessions, API keys (mock) and system configuration")} />
       <Tabs defaultValue="audit">
         <TabsList className="flex-wrap">
           <TabsTrigger value="audit">{l("অডিট লগ", "Audit logs")}</TabsTrigger>
           <TabsTrigger value="matrix">{l("পারমিশন ম্যাট্রিক্স", "Permission matrix")}</TabsTrigger>
           <TabsTrigger value="alerts">{l("সতর্কতা", "Alerts")}</TabsTrigger>
           <TabsTrigger value="sessions">{l("সেশন", "Sessions")}</TabsTrigger>
-          <TabsTrigger value="keys">{l("API কী", "API keys")}</TabsTrigger>
+          <TabsTrigger value="keys">{isRemote() ? l("ইন্টিগ্রেশন", "Integrations") : l("API কী", "API keys")}</TabsTrigger>
           <TabsTrigger value="config">{l("সিস্টেম", "System")}</TabsTrigger>
           <TabsTrigger value="denied">{l("অ্যাক্সেস নিষেধ প্রিভিউ", "Access denied preview")}</TabsTrigger>
         </TabsList>
@@ -316,7 +336,7 @@ export function AdminSecurity() {
           {can("security.manage") ? <Sessions /> : <AccessDenied />}
         </TabsContent>
         <TabsContent value="keys" className="mt-4">
-          {can("security.manage") ? <ApiKeys /> : <AccessDenied />}
+          {can("security.manage") ? isRemote() ? <Integrations /> : <ApiKeys /> : <AccessDenied />}
         </TabsContent>
         <TabsContent value="config" className="mt-4">
           {can("system.config") ? <SystemConfigForm /> : <AccessDenied />}
@@ -357,7 +377,7 @@ function AuditLogs() {
       getRowId={(a) => a.id}
       pageSize={15}
       exportName="audit-logs"
-      footnote={l("প্রতিটি অ্যাডমিন কাজ (প্রকাশ, স্থগিত, ভূমিকা পরিবর্তন, কনফিগ) এখানে লগ হয়। ডেমো লগ।", "Every admin action (publish, suspend, role change, config) is logged here. Demo logs.")}
+      footnote={l("প্রতিটি অ্যাডমিন কাজ (প্রকাশ, স্থগিত, ভূমিকা পরিবর্তন, কনফিগ) এখানে লগ হয়।", "Every admin action (publish, suspend, role change, config) is logged here. Demo logs.")}
     />
   );
 }
@@ -378,7 +398,7 @@ function PermissionMatrixEditor({ editable }: { editable: boolean }) {
       await securityService.savePermissionMatrix(draft);
       await audit(actor, "security", "permission.update", { type: "permission_matrix", id: "matrix", label: l("পারমিশন ম্যাট্রিক্স", "Permission matrix") });
     },
-    onSuccess: () => (toast.success(l("ম্যাট্রিক্স সংরক্ষিত (সিমুলেটেড — প্রকৃত প্রয়োগ ব্যাকএন্ডে)", "Matrix saved (simulated — real enforcement happens server-side)")), void qc.invalidateQueries({ queryKey: ["permissionMatrix"] })),
+    onSuccess: () => (toast.success(l("ম্যাট্রিক্স সংরক্ষিত — নতুন লগইন থেকে প্রযোজ্য", "Matrix saved — applies from the next sign-in")), void qc.invalidateQueries({ queryKey: ["permissionMatrix"] })),
     onError: (e) => toast.error(e instanceof Error ? e.message : String(e)),
   });
   if (!draft) return <Skeleton className="h-64" />;
@@ -507,6 +527,45 @@ function Sessions() {
         </Card>
       ))}
       <ConfirmAction open={!!revoke} title={l("সেশন বাতিল করবেন?", "Revoke session?")} description={l("ব্যবহারকারীকে আবার লগইন করতে হবে।", "The user will need to sign in again.")} confirmLabel={l("বাতিল করুন", "Revoke")} pending={act.isPending} onConfirm={() => revoke && act.mutate(revoke)} onCancel={() => setRevoke(null)} />
+    </div>
+  );
+}
+
+interface Integration {
+  id: string;
+  provider: string;
+  configured: boolean;
+  detail?: string;
+}
+
+/** API mode: which services the server has configured (secrets stay on the server). */
+function Integrations() {
+  const l = useL();
+  const list = useQuery({ queryKey: ["admin", "integrations"], queryFn: () => remote.get<Integration[]>("/admin/integrations") });
+  const NAME: Record<string, [string, string]> = { ai: ["AI (টিউটর, OCR, কণ্ঠ)", "AI (tutor, OCR, voice)"], email: ["ইমেইল", "Email"], sms: ["SMS (OTP)", "SMS (OTP)"], push: ["ফোন পুশ নোটিফিকেশন", "Phone push"], storage: ["ফাইল স্টোরেজ", "File storage"], payment: ["পেমেন্ট", "Payments"], auth: ["লগইন", "Sign-in"] };
+  if (list.isPending) return <Skeleton className="h-40" />;
+  return (
+    <div className="space-y-2">
+      <p className="text-sm text-muted-foreground">{l("সিক্রেট কী সার্ভারের .env-এ থাকে — এখানে শুধু কোন সেবা চালু তা দেখানো হয়।", "Secret keys live in the server's .env — this only shows which services are set up.")}</p>
+      {(list.data ?? []).map((i) => (
+        <Card key={i.id}>
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 pt-6 text-sm">
+            <div className="flex items-center gap-2">
+              <KeyRound className="size-4 text-muted-foreground" />
+              <div>
+                <div className="font-medium">{l(...(NAME[i.id] ?? [i.id, i.id]))}</div>
+                <div className="font-mono text-xs text-muted-foreground">
+                  {i.provider}
+                  {i.detail ? ` · ${i.detail}` : ""}
+                </div>
+              </div>
+            </div>
+            <Badge variant={i.configured ? "default" : "outline"} className={i.configured ? "" : "border-warning text-warning"}>
+              {i.configured ? l("চালু", "Configured") : l("সেটআপ বাকি", "Needs setup")}
+            </Badge>
+          </CardContent>
+        </Card>
+      ))}
     </div>
   );
 }

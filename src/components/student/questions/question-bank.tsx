@@ -103,7 +103,7 @@ export function QuestionBank() {
     const md = permitted
       .map((q, i) => `### ${i + 1}. ${q.stem}\n${q.options?.map((o, j) => `- ${"কখগঘ"[j]}. ${o.text}`).join("\n") ?? ""}\n\n**${l("উত্তর", "Answer")}:** ${q.answer}\n\n_${q.source.label}_`)
       .join("\n\n---\n\n");
-    const blob = new Blob([`# ${l("প্রশ্ন সংকলন (কৃত্রিম ডেমো কনটেন্ট)", "Question collection (synthetic demo content)")}\n\n${md}`], { type: "text/markdown" });
+    const blob = new Blob([`# ${l("প্রশ্ন সংকলন", "Question collection")}\n\n${md}`], { type: "text/markdown" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "questions.md";

@@ -11,7 +11,7 @@ import { siteConfig } from "@/config/site";
 import { useFormat, useL } from "@/i18n";
 import { ROUTES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import { DemoContentLabel, FinalCta, Section } from "./sections";
+import { FinalCta, Section } from "./sections";
 
 // ------------------------------------------------------------------ Tutor demo
 
@@ -29,7 +29,7 @@ const TUTOR_DEMOS: DemoTurn[] = [
       board: ["**সংজ্ঞা:** বস্তুর ভরবেগের পরিবর্তনের হার তার ওপর প্রযুক্ত বলের সমানুপাতিক এবং বল যেদিকে ক্রিয়া করে ভরবেগের পরিবর্তনও সেদিকে ঘটে।\n\n**গাণিতিক রূপ:** $F = ma$ (একক: নিউটন)\n\n*জ্ঞানমূলক প্রশ্নের জন্য ১ নম্বর।* [১]", "**Definition:** the rate of change of momentum of a body is proportional to the applied force and takes place in the direction of the force.\n\n**Form:** $F = ma$ (unit: newton)\n\n*Worth 1 mark as a knowledge question.* [1]"],
       socratic: ["চলো একসাথে ভাবি 🙂 একটি খালি আর একটি ভর্তি ব্যাগ একই জোরে ধাক্কা দিলে কোনটি দ্রুত সরবে? কেন মনে হয়?", "Let's think together 🙂 If you push an empty bag and a full bag with the same force, which moves faster? Why do you think so?"],
     },
-    source: { book: "নমুনা পদার্থবিজ্ঞান (ডেমো)", chapter: ["অধ্যায় ৩: বল", "Chapter 3: Force"], page: 42 },
+    source: { book: "পদার্থবিজ্ঞান (নবম-দশম)", chapter: ["অধ্যায় ৩: বল", "Chapter 3: Force"], page: 67 },
   },
   {
     q: ["অ্যাকাউন্টিং সমীকরণ বুঝিয়ে দাও", "Explain the accounting equation"],
@@ -38,7 +38,7 @@ const TUTOR_DEMOS: DemoTurn[] = [
       board: ["**সূত্র:** $A = L + OE$\n\n**উদাহরণ:** ৫০,০০০ টাকা মূলধন ও ২০,০০০ টাকা ঋণ নিয়ে ব্যবসা শুরু → সম্পদ = ৭০,০০০ টাকা। [১]", "**Formula:** $A = L + OE$\n\n**Example:** start with ৳50,000 capital and a ৳20,000 loan → assets = ৳70,000. [1]"],
       socratic: ["তুমি যদি ১০০০ টাকার একটি বই কেনো যার ৪০০ টাকা ধার করেছ — তোমার নিজের টাকা কত লেগেছে?", "If you buy a ৳1000 book with ৳400 borrowed — how much of your own money did you use?"],
     },
-    source: { book: "নমুনা হিসাববিজ্ঞান (ডেমো)", chapter: ["অধ্যায় ২: হিসাব সমীকরণ", "Chapter 2: Accounting equation"], page: 18 },
+    source: { book: "হিসাববিজ্ঞান (নবম-দশম)", chapter: ["অধ্যায় ২: হিসাব সমীকরণ", "Chapter 2: Accounting equation"], page: 18 },
   },
 ];
 type Mode = keyof DemoTurn["modes"];
@@ -86,14 +86,14 @@ function TutorDemo() {
     ["socratic", l("প্রাইভেট টিউটর", "Socratic tutor")],
   ];
   return (
-    <Card className="overflow-hidden shadow-lg" aria-label={l("AI টিউটর ডেমো", "AI tutor demo")}>
+    <Card className="overflow-hidden shadow-lg" aria-label={l("AI টিউটরের উদাহরণ", "AI tutor example")}>
       <CardHeader className="border-b bg-muted/40 py-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="flex items-center gap-2 text-sm font-semibold">
             <Bot className="size-4 text-primary" /> {l("AI টিউটর", "AI tutor")}
           </span>
           <Badge variant="outline" className="text-[11px]">
-            {l("সিমুলেটেড ডেমো উত্তর", "Simulated demo answer")}
+            {l("উদাহরণ উত্তর", "Example answer")}
           </Badge>
         </div>
         <div className="mt-2 flex flex-wrap gap-1" role="radiogroup" aria-label={l("শেখানোর মোড", "Teaching mode")}>
@@ -154,7 +154,7 @@ function VoiceDemo() {
             <Mic className="size-4 text-primary" /> {l("ভয়েস টিউটর", "Voice tutor")}
           </span>
           <Badge variant="outline" className="text-[11px]">
-            {playing ? (current.who === "ai" ? l("AI বলছে…", "AI speaking…") : l("শুনছে…", "Listening…")) : l("স্ক্রিপ্টেড ডেমো", "Scripted demo")}
+            {playing ? (current.who === "ai" ? l("AI বলছে…", "AI speaking…") : l("শুনছে…", "Listening…")) : l("উদাহরণ", "Example")}
           </Badge>
         </div>
         <div className="flex h-16 items-center justify-center gap-1" aria-hidden>
@@ -171,7 +171,7 @@ function VoiceDemo() {
         </ol>
         <div className="flex gap-2">
           <Button size="sm" onClick={() => setStep(playing ? VOICE_SCRIPT.length : 0)}>
-            {playing ? <Square /> : step >= VOICE_SCRIPT.length ? <RotateCcw /> : <Play />} {playing ? l("থামাও", "Stop") : step >= VOICE_SCRIPT.length ? l("আবার চালাও", "Replay") : l("ডেমো চালাও", "Play demo")}
+            {playing ? <Square /> : step >= VOICE_SCRIPT.length ? <RotateCcw /> : <Play />} {playing ? l("থামাও", "Stop") : step >= VOICE_SCRIPT.length ? l("আবার চালাও", "Replay") : l("উদাহরণ শোনো", "Play example")}
           </Button>
           <span className="self-center text-xs text-muted-foreground">{l("বাংলা, ইংরেজি ও মিশ্র কথোপকথন", "Bangla, English and mixed conversation")}</span>
         </div>
@@ -200,7 +200,7 @@ function McqDemo() {
         <CardTitle className="flex items-center justify-between text-base">
           {l("দৈনিক কুইজ — চেষ্টা করো", "Daily quiz — try it")}
           <Badge variant="outline" className="text-[11px]">
-            {l("কৃত্রিম নমুনা প্রশ্ন", "Synthetic sample questions")}
+            {l("নমুনা প্রশ্ন", "Sample questions")}
           </Badge>
         </CardTitle>
       </CardHeader>
@@ -279,11 +279,6 @@ export function HomePage() {
     { icon: Users, title: l("অভিভাবকদের জন্য", "For parents"), desc: l("সন্তানের অগ্রগতি, পরীক্ষার ফল ও শিক্ষকের মতামত — গোপনীয়তা বজায় রেখে।", "Your child's progress, results and teacher feedback — with privacy respected."), href: "/for-parents" },
     { icon: GraduationCap, title: l("শিক্ষকদের জন্য", "For teachers"), desc: l("প্রশ্ন তৈরি, পরীক্ষা, খাতা মূল্যায়ন ও কনটেন্ট পর্যালোচনা।", "Create questions and exams, review answer scripts and content."), href: "/for-teachers" },
   ];
-  const personas = [
-    { name: l("তানিয়া (ডেমো চরিত্র)", "Tania (demo persona)"), meta: l("SSC পরীক্ষার্থী, বিজ্ঞান", "SSC candidate, science"), quote: l("রাতে পদার্থবিজ্ঞানের অঙ্ক আটকে গেলে AI টিউটরকে জিজ্ঞেস করি — বইয়ের কোন পৃষ্ঠা থেকে উত্তর এল সেটাও দেখায়।", "When I get stuck on physics at night I ask the AI tutor — it even shows which textbook page the answer came from.") },
-    { name: l("রাশেদ (ডেমো চরিত্র)", "Rashed (demo persona)"), meta: l("HSC, ব্যবসায় শিক্ষা", "HSC, business studies"), quote: l("সাপ্তাহিক মডেল টেস্টের পর দুর্বল অধ্যায়ের রিভিশন প্ল্যান নিজে থেকেই সাজিয়ে দেয়।", "After weekly model tests it builds a revision plan for my weak chapters automatically.") },
-    { name: l("মিসেস আহমেদ (ডেমো চরিত্র)", "Mrs Ahmed (demo persona)"), meta: l("অভিভাবক", "Parent"), quote: l("মেয়ে কতক্ষণ পড়ল আর কোথায় পিছিয়ে, দেখতে পাই — তার ব্যক্তিগত চ্যাট নয়।", "I can see how long my daughter studied and where she's behind — not her private chats.") },
-  ];
   return (
     <>
       {/* Hero */}
@@ -304,10 +299,10 @@ export function HomePage() {
                 </Link>
               </Button>
               <Button size="lg" variant="outline" asChild>
-                <Link href="#tutor">{l("লাইভ ডেমো দেখো", "See the live demo")}</Link>
+                <Link href="#tutor">{l("কীভাবে কাজ করে দেখো", "See how it works")}</Link>
               </Button>
             </div>
-            <p className="mt-4 text-xs text-muted-foreground">{l("এটি একটি ফ্রন্টএন্ড ডেমো — AI উত্তর, পেমেন্ট ও OCR সিমুলেটেড।", "This is a frontend demo — AI answers, payments and OCR are simulated.")}</p>
+            <p className="mt-4 text-xs text-muted-foreground">{l("এনসিটিবি পাঠ্যবইভিত্তিক — প্রতিটি উত্তরে বইয়ের পৃষ্ঠার উৎস।", "Based on NCTB textbooks — every answer cites the book page.")}</p>
           </div>
           <TutorDemo />
         </div>
@@ -366,7 +361,7 @@ export function HomePage() {
             {[
               [l("১৫ ধরনের প্রশ্ন", "15 question types"), l("MCQ, সৃজনশীল (ক-ঘ), সংক্ষিপ্ত, গাণিতিক, প্রমাণ, ম্যাচিং, শূন্যস্থান…", "MCQ, creative (ক–ঘ), short, numerical, proofs, matching, fill-in…")],
               [l("ধাপে ধাপে সমাধান", "Step-by-step solutions"), l("একাধিক পদ্ধতি, রুব্রিক ও সূত্রসহ ব্যাখ্যা", "Multiple methods, rubrics and formulas")],
-              [l("বোর্ড আর্কাইভ", "Board archive"), l("৯টি বোর্ড, ১০ বছর — কৃত্রিম নমুনা স্পষ্টভাবে চিহ্নিত", "9 boards, 10 years — synthetic samples clearly labelled")],
+              [l("বোর্ড আর্কাইভ", "Board archive"), l("৯টি বোর্ডের ধাঁচে ১০ বছরের অনুশীলনী প্রশ্নপত্র", "Practice papers in the format of 9 boards, 10 years")],
               [l("স্কুল-কলেজের প্রশ্ন", "School & college papers"), l("টেস্ট, প্রি-টেস্ট ও নির্বাচনী পরীক্ষার প্রশ্নপত্র", "Test, pre-test and selection exam papers")],
               [l("ভুলগুলো আবার অনুশীলন", "Retry your mistakes"), l("ভুল প্রশ্ন স্বয়ংক্রিয়ভাবে অনুশীলন সেটে যায়", "Wrong answers go into a practice set automatically")],
               [l("প্রিন্ট ও এক্সপোর্ট", "Print & export"), l("অনুমোদিত কনটেন্টের প্রিন্ট ভিউ", "Print views for permitted content")],
@@ -415,19 +410,6 @@ export function HomePage() {
         </div>
       </Section>
 
-      <Section eyebrow={l("উদাহরণ", "Examples")} title={l("কীভাবে ব্যবহার হতে পারে", "How it can be used")}>
-        <div className="grid gap-4 md:grid-cols-3">
-          {personas.map((p) => (
-            <figure key={p.name} className="rounded-2xl border bg-card p-5">
-              <blockquote className="text-sm">“{p.quote}”</blockquote>
-              <figcaption className="mt-3 text-sm">
-                <span className="font-semibold">{p.name}</span> · <span className="text-muted-foreground">{p.meta}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-        <DemoContentLabel className="mt-3 text-center" />
-      </Section>
 
       <Section muted id="app">
         <div className="grid items-center gap-8 rounded-3xl border bg-card p-8 md:grid-cols-[1.2fr_1fr]">

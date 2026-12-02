@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { clearOffline, setOfflineOwner } from "@/lib/offline-cache";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { STORAGE_KEYS } from "@/lib/constants";
 import type { AuthSession, User, UserRole } from "@/types";
@@ -43,6 +44,7 @@ export const useAuthStore = create<AuthState>()(
         try {
           sessionStorage.setItem(SESSION_MARKER, "1");
         } catch {}
+        setOfflineOwner(session.user.id);
         set({
           user: session.user,
           accessToken: session.accessToken,
@@ -55,7 +57,12 @@ export const useAuthStore = create<AuthState>()(
         const user = get().user;
         if (user) set({ user: { ...user, ...patch } });
       },
-      clearSession: () => set({ user: null, accessToken: null, refreshToken: null, expiresAt: null, originalRole: null }),
+      clearSession: () => {
+        // Offline copies belong to the signed-in user; they go with the session.
+        void clearOffline();
+        setOfflineOwner(null);
+        set({ user: null, accessToken: null, refreshToken: null, expiresAt: null, originalRole: null });
+      },
       extendSession: () => {
         const ttl = get().remember ? REMEMBER_TTL_MS : SESSION_TTL_MS;
         set({ expiresAt: new Date(Date.now() + ttl).toISOString() });
@@ -80,6 +87,7 @@ export const useAuthStore = create<AuthState>()(
           alive = sessionStorage.getItem(SESSION_MARKER) === "1";
         } catch {}
         if (state.user && !state.remember && !alive) state.clearSession();
+        else setOfflineOwner(state.user?.id);
         useAuthStore.setState({ hydrated: true });
       },
     },

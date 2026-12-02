@@ -39,6 +39,14 @@ import { questionService } from "@/services/question.service";
 import { reviewService } from "@/services/review.service";
 import { classLabel, schoolService } from "@/services/school.service";
 import { useTeacherProfile } from "./teacher-content";
+import { isRemote, remote } from "@/services/core/remote";
+
+/** Uploads teaching material that the class can open from its link. */
+function uploadShared(file: File) {
+  const form = new FormData();
+  form.append("file", file);
+  return remote.post<{ id: string; url: string }>("/uploads?share=public", form);
+}
 
 /** Classes/students the signed-in teacher is attached to (via their institution membership). */
 export function useTeacherClasses() {
@@ -544,8 +552,23 @@ function AssignmentForm({ initial, classes, subjectIds, onClose }: { initial: As
             </div>
           </div>
           <div>
-            <Label className="text-xs">{l("সংযুক্তি (ডেমো)", "Attachments (demo)")}</Label>
-            <Input type="file" multiple onChange={(e) => setA({ ...a, attachments: [...a.attachments, ...[...(e.target.files ?? [])].map((fl) => ({ name: fl.name, sizeKb: Math.round(fl.size / 1024) }))] })} aria-label={l("ফাইল", "Files")} />
+            <Label className="text-xs">{l("সংযুক্তি (PDF বা ছবি, সর্বোচ্চ ১০ MB)", "Attachments (PDF or images, up to 10 MB)")}</Label>
+            <Input
+              type="file"
+              multiple
+              accept=".pdf,.png,.jpg,.jpeg,.webp"
+              onChange={async (e) => {
+                const files = [...(e.target.files ?? [])];
+                e.target.value = "";
+                try {
+                  const added = await Promise.all(files.map(async (fl) => ({ name: fl.name, sizeKb: Math.round(fl.size / 1024), fileId: isRemote() ? (await uploadShared(fl)).id : undefined })));
+                  setA((cur) => ({ ...cur, attachments: [...cur.attachments, ...added] }));
+                } catch (err) {
+                  toast.error(errorText(err, l));
+                }
+              }}
+              aria-label={l("ফাইল", "Files")}
+            />
             <ul className="mt-1 text-xs text-muted-foreground">
               {a.attachments.map((x) => (
                 <li key={x.name}>
@@ -588,7 +611,11 @@ export function TeacherSubmissions({ initialAssignment }: { initialAssignment?: 
     { id: "marks", accessorFn: (s) => s.marks ?? -1, header: l("নম্বর", "Marks"), meta: { label: l("নম্বর", "Marks") }, cell: ({ row }) => (row.original.marks !== undefined ? `${f.digits(row.original.marks)}/${f.digits(current?.totalMarks ?? 0)}` : "—") },
     { id: "act", header: "", enableSorting: false, cell: ({ row }) => (row.original.status !== "pending" ? <Button size="sm" variant="outline" onClick={(e) => (e.stopPropagation(), setGrading(row.original))}>{row.original.status === "graded" ? l("দেখুন", "View") : l("মূল্যায়ন", "Grade")}</Button> : null) },
   ];
-  const remind = useMutation({ mutationFn: async (n: number) => n, onSuccess: (n) => toast.success(l(`${f.digits(n)} জনকে রিমাইন্ডার পাঠানো হয়েছে (ডেমো)`, `Reminder sent to ${n} students (demo)`)) });
+  const remind = useMutation({
+    mutationFn: async (n: number) => (isRemote() && current ? (await remote.post<{ reminded: number }>(`/staff/assignments/${current.id}/remind`)).reminded : n),
+    onSuccess: (n) => toast.success(l(`${f.digits(n)} জনকে রিমাইন্ডার পাঠানো হয়েছে`, `Reminder sent to ${n} students`)),
+    onError: (e) => toast.error(errorText(e, l)),
+  });
   return (
     <>
       <PageHeader title={l("শিক্ষার্থীদের জমা", "Student submissions")} description={current ? current.title : undefined} />
@@ -680,7 +707,7 @@ export function TeacherStudents() {
   ];
   return (
     <>
-      <PageHeader title={l("শিক্ষার্থীদের পারফরম্যান্স", "Student performance")} description={l("আপনার শ্রেণির শিক্ষার্থী — সংক্ষিপ্ত পরিসংখ্যান (ডেমো)", "Students in your classes — summary statistics (demo)")} />
+      <PageHeader title={l("শিক্ষার্থীদের পারফরম্যান্স", "Student performance")} description={l("আপনার শ্রেণির শিক্ষার্থী — সংক্ষিপ্ত পরিসংখ্যান", "Students in your classes — summary statistics")} />
       <DataTable
         data={classes.data?.students}
         columns={columns}
@@ -688,7 +715,7 @@ export function TeacherStudents() {
         searchText={(m) => `${m.name} ${m.rollNo}`}
         facets={[{ id: "class", label: l("শ্রেণি", "Class"), options: (classes.data?.classes ?? []).map((c) => ({ value: c.id, label: classLabel(c) })), get: (m) => m.classGroupIds }]}
         exportName="students"
-        footnote={l("কাল্পনিক ডেমো শিক্ষার্থী", "Fictional demo students")}
+        footnote={l("শিক্ষার্থীর তথ্য গোপনীয়", "Student data is confidential")}
       />
       {fbFor && <FeedbackDialog student={fbFor} subjectIds={profile.data?.subjectIds ?? []} teacherName={actor.name} onClose={() => setFbFor(null)} subjectName={(s) => f.pick(cur?.subject(s)?.name)} />}
     </>

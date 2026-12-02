@@ -127,7 +127,7 @@ export function AdminBookAvatars() {
             onRowClick={(r) => setOpen(r.avatar.id)}
             getRowId={(r) => r.avatar.id}
             exportName="book-avatars"
-            footnote={l("অ্যাভাটারের উত্তর সিমুলেটেড — শুধু সংশ্লিষ্ট বইয়ের পৃষ্ঠা থেকে তৈরি হয়।", "Avatar answers are simulated — built only from the pages of the linked book.")}
+            footnote={l("অ্যাভাটারের উত্তর AI লেখে — শুধু সংশ্লিষ্ট বইয়ের পৃষ্ঠা থেকে।", "Avatar answers are written by AI — only from the pages of the linked book.")}
           />
         </TabsContent>
         <TabsContent value="reports" className="mt-4">

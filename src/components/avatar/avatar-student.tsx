@@ -35,6 +35,7 @@ import { avatarService } from "@/services/avatar.service";
 import { booksRepo } from "@/services/library.service";
 import { TeacherAvatar, type AvatarState } from "./teacher-avatar";
 import { useAvatarSpeech } from "./use-avatar-speech";
+import { isRemote } from "@/services/core/remote";
 
 const keys = {
   available: () => ["avatars", "available"] as const,
@@ -168,7 +169,7 @@ export function AvatarClassroom({ bookId }: { bookId: string }) {
 
   const a = avatar.data;
   const lang = a?.voice.language ?? "bn";
-  const say = (text: string) => a && speech.speak(text, { lang: /[ঀ-৿]/.test(text) ? "bn" : "en", rate: a.voice.rate * rate, pitch: a.voice.pitch, voiceURI: a.voice.voiceURI, muted }, handsFree ? () => startListening() : undefined);
+  const say = (text: string) => a && speech.speak(text, { lang: /[ঀ-৿]/.test(text) ? "bn" : "en", rate: a.voice.rate * rate, pitch: a.voice.pitch, voiceURI: a.voice.voiceURI, muted, gender: a.appearance.gender }, handsFree ? () => startListening() : undefined);
 
   const start = useMutation({
     mutationFn: () => avatarService.startSession(studentId, bookId),
@@ -209,7 +210,7 @@ export function AvatarClassroom({ bookId }: { bookId: string }) {
   function startListening() {
     setMicError(null);
     if (!rec.supported) {
-      setMicError(l("এই ব্রাউজারে ভয়েস ইনপুট নেই (Chrome/Edge ব্যবহার করো)। নিচের ডেমো ভয়েস প্রশ্ন বা লিখে প্রশ্ন করো।", "Voice input isn't available in this browser (use Chrome/Edge). Use a demo voice question or type instead."));
+      setMicError(l("এই ব্রাউজারে ভয়েস ইনপুট নেই (Chrome/Edge ব্যবহার করো)। নিচের নমুনা প্রশ্ন বা লিখে প্রশ্ন করো।", "Voice input isn't available in this browser (use Chrome/Edge). Use a demo voice question or type instead."));
       return;
     }
     speech.stop();
@@ -264,7 +265,7 @@ export function AvatarClassroom({ bookId }: { bookId: string }) {
           <p className="truncate text-sm text-muted-foreground">{f.pick(book.data.title)}</p>
         </div>
         <Badge variant="secondary">{l("শুধু এই বই থেকে উত্তর", "Answers only from this book")}</Badge>
-        <Badge variant="outline">{l("সিমুলেটেড AI", "Simulated AI")}</Badge>
+        <Badge variant="outline">{isRemote() ? "Gemini AI" : l("অফলাইন উত্তর", "Offline answers")}</Badge>
         <Button variant="outline" size="sm" onClick={() => setHistoryOpen(true)}>
           <History /> {l("আগের ক্লাস", "Past classes")}
         </Button>
