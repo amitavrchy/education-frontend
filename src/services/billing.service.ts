@@ -139,7 +139,7 @@ export const billingService = {
   async checkout(input: CheckoutInput) {
     if (isRemote()) {
       const { planCode, cycle, method, account, couponCode, startTrial, transactionId } = input;
-      return remote.post<Payment>("/billing/checkout", { planCode, cycle, method, account, couponCode: couponCode || undefined, startTrial, transactionId: transactionId || undefined });
+      return remote.post<Payment>("/billing/checkout", { planCode, cycle, method, account: account.trim() || undefined, couponCode: couponCode || undefined, startTrial, transactionId: transactionId || undefined });
     }
     await mockRequest(1400, { requiresNetwork: true });
     const plan = (await plansRepo.raw()).find((p) => p.code === input.planCode)!;

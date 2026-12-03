@@ -195,9 +195,10 @@ export function SubscriptionPage(_props: { portal: PortalKey }) {
               const price = cycle === "yearly" ? p.priceYearly : p.priceMonthly;
               const rank = { free: 0, pro: 1, family: 2, institution: 3 };
               return (
-                <Card key={p.id} className={cn("relative", p.highlighted && "border-primary shadow-md")}>
-                  {p.highlighted && <Badge className="absolute -top-2.5 left-4">{l("জনপ্রিয়", "Most popular")}</Badge>}
+                <Card key={p.id} className={cn("min-w-0", p.highlighted && "shadow-md ring-2 ring-primary")}>
                   <CardHeader>
+                    {/* In the flow: the card clips overflow, so an absolutely placed badge gets cut off. */}
+                    {p.highlighted && <Badge className="mb-1 w-fit">{l("জনপ্রিয়", "Most popular")}</Badge>}
                     <CardTitle>{f.pick(p.name)}</CardTitle>
                     <CardDescription>{f.pick(p.description)}</CardDescription>
                   </CardHeader>
